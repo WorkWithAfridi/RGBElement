@@ -142,6 +142,8 @@ Brightness is internally quantized to roughly 32 levels on the investigated cont
 
 ## Licensing note
 
+RGB Element's own code is released under the [MIT License](LICENSE). Third-party packages and fonts keep their own licenses.
+
 The app uses [`flutter_blue_plus`](https://pub.dev/packages/flutter_blue_plus) 2.3.15 with `License.nonprofit`. Its bundled license (v1.6) is free for personal use, registered nonprofits, and accredited education, and requires a paid commercial license for any for-profit use, including by individuals. A free, ad-free app published by an individual fits personal use; adding ads, paid features, or publishing through a company does not. The package also sends a small build-time license ping (package name, app name and version; no user data).
 
 ## Research references
