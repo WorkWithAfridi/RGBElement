@@ -1,8 +1,26 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release signing. The first key.properties found wins:
+//   1. $RGBELEMENT_KEY_PROPERTIES (e.g. on CI)
+//   2. android/key.properties (git-ignored)
+//   3. E:\Developer\signing-keys-backup\rgbelement-signing\key.properties,
+//      found as a sibling of this repo
+// storeFile is resolved relative to the key.properties file that names it.
+val keystorePropertiesFile = listOfNotNull(
+    System.getenv("RGBELEMENT_KEY_PROPERTIES")?.let { file(it) },
+    rootProject.file("key.properties"),
+    rootProject.file("../../signing-keys-backup/rgbelement-signing/key.properties"),
+).firstOrNull { it.exists() }
+val keystoreProperties = Properties().apply {
+    keystorePropertiesFile?.inputStream()?.use { load(it) }
+}
+val hasReleaseKey = keystoreProperties.getProperty("storeFile") != null
 
 android {
     namespace = "com.workwithafridi.rgbelement"
@@ -15,7 +33,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.workwithafridi.rgbelement"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +46,28 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = keystorePropertiesFile!!.parentFile
+                    .resolve(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without key.properties the release build falls back to debug
+            // keys so local `flutter run --release` works. Play rejects
+            // debug-signed bundles, so create the upload key before shipping.
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
