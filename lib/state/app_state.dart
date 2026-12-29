@@ -380,7 +380,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final existing = _links[id];
     if (existing == null && _links.length >= maxLights) {
       errorMessage =
-          'RGBElement can keep up to $maxLights lights. Forget one to add another.';
+          'RGB Element can keep up to $maxLights lights. Forget one to add another.';
       notifyListeners();
       return Future.value();
     }
@@ -433,22 +433,40 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       link._connectionSub = device.connectionState.listen(
         (state) => _onConnectionState(link, state),
       );
-      final services = await device.discoverServices(timeout: 15);
-      final characteristics = <String, BluetoothCharacteristic>{
-        for (final s in services)
-          for (final c in s.characteristics) c.uuid.str128.toLowerCase(): c,
-      };
-      final driver = resolveDriver(
-        name: link.name,
-        characteristics: characteristics.keys.toSet(),
-        leddmxOptions: options,
-        override: link.saved.override,
-      );
-      final write = driver.writeCharacteristics
-          .map((u) => characteristics[u])
-          .whereType<BluetoothCharacteristic>()
-          .where((c) => c.properties.write || c.properties.writeWithoutResponse)
-          .firstOrNull;
+      late Map<String, BluetoothCharacteristic> characteristics;
+      late LightDriver driver;
+      BluetoothCharacteristic? write;
+      // Android can hand back a stale or partial service list (often after a
+      // reinstall or a firmware change). If the control channel is missing,
+      // clear the cached GATT table once and discover again.
+      for (var attempt = 0; attempt < 2 && write == null; attempt++) {
+        if (attempt > 0) {
+          if (defaultTargetPlatform == TargetPlatform.android) {
+            try {
+              await device.clearGattCache();
+            } catch (_) {}
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 600));
+        }
+        final services = await device.discoverServices(timeout: 15);
+        characteristics = {
+          for (final s in services)
+            for (final c in s.characteristics) c.uuid.str128.toLowerCase(): c,
+        };
+        driver = resolveDriver(
+          name: link.name,
+          characteristics: characteristics.keys.toSet(),
+          leddmxOptions: options,
+          override: link.saved.override,
+        );
+        write = driver.writeCharacteristics
+            .map((u) => characteristics[u])
+            .whereType<BluetoothCharacteristic>()
+            .where(
+              (c) => c.properties.write || c.properties.writeWithoutResponse,
+            )
+            .firstOrNull;
+      }
       if (write == null) {
         throw Exception(
           'No ${driver.label} control channel found. Try another protocol in the light’s settings.',

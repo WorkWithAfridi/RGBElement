@@ -39,7 +39,7 @@ class RGBElementApp extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: state.darkMode,
     builder: (context, dark, _) => MaterialApp(
-      title: 'RGBElement',
+      title: 'RGB Element',
       debugShowCheckedModeBanner: false,
       theme: ZoraTheme.light(),
       darkTheme: ZoraTheme.dark(),
@@ -474,7 +474,7 @@ class _HomeTab extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: _PageHeader(
-            title: 'RGBElement',
+            title: 'RGB Element',
             subtitle: 'Your space, in a new light.',
             leading: const _BrandMark(size: 44, iconSize: 26),
             trailing: _ConnectionPill(state: state),
@@ -1853,8 +1853,6 @@ class _LightCard extends StatelessWidget {
         ? 'Connected'
         : link.isConnecting
         ? 'Connecting…'
-        : link.error != null
-        ? 'Not connected · tap Reconnect'
         : 'Not connected';
     final protocol =
         link.driver?.label ??
@@ -1944,6 +1942,11 @@ class _LightCard extends StatelessWidget {
                         : Icons.power_off_rounded,
                   ),
                 ),
+              if (!connected && !link.isConnecting)
+                TextButton(
+                  onPressed: () => state.reconnectLight(link),
+                  child: const Text('Reconnect'),
+                ),
               const SizedBox(width: Space.s4),
               PopupMenuButton<String>(
                 tooltip: 'More for ${link.name}',
@@ -1983,15 +1986,6 @@ class _LightCard extends StatelessWidget {
                     style: ZoraText.secondary.copyWith(color: z.text),
                   ),
                 ),
-                if (!connected && !link.isConnecting)
-                  TextButton.icon(
-                    onPressed: () => state.reconnectLight(link),
-                    icon: const Icon(
-                      Icons.bluetooth_connected_rounded,
-                      size: 18,
-                    ),
-                    label: const Text('Reconnect'),
-                  ),
                 Switch(
                   value: link.saved.included,
                   onChanged: (v) => state.setIncluded(link, v),
@@ -2034,7 +2028,7 @@ class _LightCard extends StatelessWidget {
           builder: (context) => AlertDialog(
             title: Text('Forget ${link.name}?'),
             content: const Text(
-              'RGBElement will disconnect and stop reconnecting to this light. You can add it again by scanning.',
+              'RGB Element will disconnect and stop reconnecting to this light. You can add it again by scanning.',
             ),
             actions: [
               TextButton(
@@ -2222,7 +2216,7 @@ class _SettingsTab extends StatelessWidget {
       const SliverToBoxAdapter(
         child: _PageHeader(
           title: 'Settings',
-          subtitle: 'Make RGBElement feel like yours.',
+          subtitle: 'Make RGB Element feel like yours.',
           icon: Icons.settings_rounded,
         ),
       ),
@@ -2429,7 +2423,7 @@ class _SettingsTab extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'RGBElement',
+                          'RGB Element',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
@@ -2444,10 +2438,10 @@ class _SettingsTab extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'About RGBElement',
+                    tooltip: 'About RGB Element',
                     onPressed: () => showAboutDialog(
                       context: context,
-                      applicationName: 'RGBElement',
+                      applicationName: 'RGB Element',
                       applicationVersion: appVersion,
                       applicationLegalese: 'An independent companion for Bluetooth LED controllers. Not affiliated with any controller maker.',
                     ),
@@ -2763,7 +2757,7 @@ class _BrandMark extends StatelessWidget {
   final double iconSize;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'RGBElement',
+    label: 'RGB Element',
     child: Container(
       width: size,
       height: size,
