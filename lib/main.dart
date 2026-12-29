@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/pattern_catalog.dart';
 import 'models/light_scene.dart';
+import 'protocol/light_drivers.dart';
 import 'protocol/leddmx_protocol.dart';
 import 'state/app_state.dart';
+import 'theme/zora_theme.dart';
 
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +28,9 @@ Future<void> main() async {
   });
 }
 
+/// Keep in sync with `version:` in pubspec.yaml.
+const appVersion = '1.1.0';
+
 class RGBElementApp extends StatelessWidget {
   const RGBElementApp({super.key, required this.state});
   final AppState state;
@@ -33,55 +38,14 @@ class RGBElementApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: state.darkMode,
-    builder: (context, dark, _) {
-      final scheme = ColorScheme.fromSeed(
-        seedColor: const Color(0xffa8ed78),
-        brightness: dark ? Brightness.dark : Brightness.light,
-        surface: dark ? const Color(0xff121513) : const Color(0xfff5f7f1),
-      );
-      return MaterialApp(
-        title: 'RGBElement',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: scheme,
-          scaffoldBackgroundColor: scheme.surface,
-          fontFamily: 'Roboto',
-          sliderTheme: SliderThemeData(
-            trackHeight: 5,
-            activeTrackColor: const Color(0xffb2ed79),
-            inactiveTrackColor: dark
-                ? const Color(0xff343a35)
-                : const Color(0xffdce3d6),
-            thumbColor: const Color(0xffb2ed79),
-            overlayColor: const Color(0xffb2ed79).withValues(alpha: .14),
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-          ),
-          navigationBarTheme: NavigationBarThemeData(
-            backgroundColor: dark
-                ? const Color(0xff101310)
-                : const Color(0xfff5f7f1),
-            indicatorColor: const Color(0xffb2ed79).withValues(alpha: .18),
-            labelTextStyle: WidgetStateProperty.resolveWith(
-              (states) => TextStyle(
-                fontSize: 11,
-                fontWeight: states.contains(WidgetState.selected)
-                    ? FontWeight.w700
-                    : FontWeight.w500,
-              ),
-            ),
-          ),
-          snackBarTheme: SnackBarThemeData(
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: dark
-                ? const Color(0xff303a32)
-                : const Color(0xff242c26),
-            contentTextStyle: const TextStyle(color: Colors.white),
-          ),
-        ),
-        home: _AppEntry(state: state),
-      );
-    },
+    builder: (context, dark, _) => MaterialApp(
+      title: 'RGBElement',
+      debugShowCheckedModeBanner: false,
+      theme: ZoraTheme.light(),
+      darkTheme: ZoraTheme.dark(),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      home: _AppEntry(state: state),
+    ),
   );
 }
 
@@ -135,7 +99,12 @@ class _DeviceOnboarding extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(23, 10, 23, 28),
+              padding: const EdgeInsets.fromLTRB(
+                _gutter,
+                Space.s12,
+                _gutter,
+                Space.s32,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -147,37 +116,17 @@ class _DeviceOnboarding extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: const Color(0xffb2ed79).withValues(alpha: .15),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: const Icon(
-                      Icons.blur_on_rounded,
-                      size: 38,
-                      color: Color(0xffb2ed79),
-                    ),
-                  ),
-                  const SizedBox(height: 25),
-                  const Text(
+                  const _BrandMark(size: 72, iconSize: 38),
+                  const SizedBox(height: Space.s24),
+                  Text(
                     'Let’s connect\nyour light.',
-                    style: TextStyle(
-                      fontSize: 36,
-                      height: 1.05,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1.3,
-                    ),
+                    style: ZoraText.h1.copyWith(color: context.zora.text),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Space.s12),
                   Text(
                     'Pair once, then your device stays saved for next time.',
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.5,
-                      color: Theme.of(context).colorScheme.onSurface
-                          .withValues(alpha: .65),
+                    style: ZoraText.body.copyWith(
+                      color: context.zora.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 25),
@@ -188,19 +137,17 @@ class _DeviceOnboarding extends StatelessWidget {
                   const SizedBox(height: 22),
                   if (state.isConnected) ...[
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(Space.s16),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        color: const Color(0xffb2ed79).withValues(alpha: .12),
-                        border: Border.all(
-                          color: const Color(0xffb2ed79).withValues(alpha: .3),
-                        ),
+                        borderRadius: BorderRadius.circular(Radii.card),
+                        color: context.zora.positiveSoft,
+                        border: Border.all(color: context.zora.borderStrong),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.check_circle_rounded,
-                            color: Color(0xffb2ed79),
+                            color: context.zora.positiveText,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -216,7 +163,7 @@ class _DeviceOnboarding extends StatelessWidget {
                                 const SizedBox(height: 3),
                                 const Text(
                                   'Connected and ready to control',
-                                  style: TextStyle(fontSize: 12),
+                                  style: TextStyle(fontSize: 14),
                                 ),
                               ],
                             ),
@@ -268,12 +215,10 @@ class _DeviceOnboarding extends StatelessWidget {
                       const SizedBox(height: 20),
                       Text(
                         'LIGHTS NEARBY',
-                        style: TextStyle(
-                          fontSize: 11,
+                        style: ZoraText.label.copyWith(
                           letterSpacing: 1.2,
                           fontWeight: FontWeight.w700,
-                          color: Theme.of(context).colorScheme.onSurface
-                              .withValues(alpha: .55),
+                          color: context.zora.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -281,18 +226,13 @@ class _DeviceOnboarding extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: _DeviceRow(
-                            name: result.device.platformName.isNotEmpty
-                                ? result.device.platformName
-                                : result.advertisementData.advName,
+                            name: AppState.nameOf(result),
                             rssi: result.rssi,
-                            connecting:
-                                state.isConnecting &&
-                                state.device?.remoteId ==
-                                    result.device.remoteId,
+                            connecting: state.isConnectingTo(
+                              result.device.remoteId.str,
+                            ),
                             connected: false,
-                            onTap: state.isConnecting
-                                ? () {}
-                                : () => state.connect(result.device),
+                            onTap: () => state.connect(result.device),
                           ),
                         ),
                     ] else if (!state.isScanning) ...[
@@ -302,9 +242,8 @@ class _DeviceOnboarding extends StatelessWidget {
                           'Turn on your light and keep it close to your phone.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 12,
-                            color: Theme.of(context).colorScheme.onSurface
-                                .withValues(alpha: .56),
+                            fontSize: 14,
+                            color: context.zora.textMuted,
                           ),
                         ),
                       ),
@@ -331,7 +270,7 @@ class _OnboardingSteps extends StatelessWidget {
       _OnboardingStep(number: '1', label: 'Find', active: foundDevice),
       Expanded(
         child: Divider(
-          color: Theme.of(context).colorScheme.outlineVariant,
+          color: context.zora.borderSubtle,
           indent: 7,
           endIndent: 7,
         ),
@@ -339,7 +278,7 @@ class _OnboardingSteps extends StatelessWidget {
       _OnboardingStep(number: '2', label: 'Connect', active: connected),
       Expanded(
         child: Divider(
-          color: Theme.of(context).colorScheme.outlineVariant,
+          color: context.zora.borderSubtle,
           indent: 7,
           endIndent: 7,
         ),
@@ -368,20 +307,29 @@ class _OnboardingStep extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: active
-              ? const Color(0xffb2ed79)
-              : Theme.of(context).colorScheme.surfaceContainerHigh,
+          color: active ? context.zora.primary : context.zora.surface,
+          border: Border.all(
+            color: active ? context.zora.primary : context.zora.borderStrong,
+          ),
         ),
         child: active
-            ? const Icon(
-                Icons.check_rounded,
-                size: 18,
-                color: Color(0xff172011),
-              )
-            : Text(number, style: const TextStyle(fontSize: 12)),
+            ? Icon(Icons.check_rounded, size: 18, color: context.zora.onPrimary)
+            : Text(
+                number,
+                style: ZoraText.label.copyWith(
+                  color: context.zora.textSecondary,
+                  fontFeatures: ZoraText.tabular,
+                ),
+              ),
       ),
       const SizedBox(height: 6),
-      Text(label, style: const TextStyle(fontSize: 11)),
+      Text(
+        label,
+        style: ZoraText.label.copyWith(
+          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+          color: active ? context.zora.text : context.zora.textSecondary,
+        ),
+      ),
     ],
   );
 }
@@ -520,78 +468,24 @@ class _HomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = const Color(0xffb2ed79);
     final color = Color(state.selectedColor);
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
+        SliverToBoxAdapter(
+          child: _PageHeader(
+            title: 'RGBElement',
+            subtitle: 'Your space, in a new light.',
+            leading: const _BrandMark(size: 44, iconSize: 26),
+            trailing: _ConnectionPill(state: state),
+          ),
+        ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(22, 13, 22, 30),
+          padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, Space.s32),
           sliver: SliverList.list(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: accent,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: const Icon(
-                      Icons.blur_on_rounded,
-                      color: Color(0xff172011),
-                      size: 25,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'RGB',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -.5,
-                    ),
-                  ),
-                  Text(
-                    'ELEMENT',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface
-                          .withValues(alpha: .5),
-                      fontSize: 17,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const Spacer(),
-                  _ConnectionPill(state: state, compact: true),
-                ],
-              ),
-              const SizedBox(height: 27),
-              Text(
-                'YOUR SPACE,',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2.4,
-                  color: accent,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                'in a new light.',
-                style: TextStyle(
-                  fontSize: 32,
-                  letterSpacing: -1.5,
-                  height: 1.1,
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 18),
               _LightHero(state: state, color: color),
-              const SizedBox(height: 23),
+              const SizedBox(height: Space.s24),
               Row(
                 children: [
                   const _SectionHeading('Color studio'),
@@ -605,24 +499,21 @@ class _HomeTab extends StatelessWidget {
                       state.hasFavorite(state.selectedColor)
                           ? Icons.favorite_rounded
                           : Icons.favorite_border_rounded,
-                      color: state.hasFavorite(state.selectedColor)
-                          ? const Color(0xffff7697)
-                          : null,
+                      color: context.zora.text,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: Space.s8),
               _ColorWheel(state: state),
               Padding(
-                padding: const EdgeInsets.only(top: 1, bottom: 7),
+                padding: const EdgeInsets.only(
+                  top: Space.s4,
+                  bottom: Space.s12,
+                ),
                 child: Text(
                   'Drag around the ring to choose a color',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Theme.of(context).colorScheme.onSurface
-                        .withValues(alpha: .55),
-                  ),
+                  style: TextStyle(fontSize: 12, color: context.zora.textMuted),
                 ),
               ),
               _SliderCard(
@@ -634,7 +525,7 @@ class _HomeTab extends StatelessWidget {
                     '${(HSVColor.fromColor(color).saturation * 100).round()}%',
                 onChanged: (value) => state.setColorRichness(value.round()),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.s12),
               _SliderCard(
                 icon: Icons.brightness_6_rounded,
                 title: 'Brightness',
@@ -643,12 +534,11 @@ class _HomeTab extends StatelessWidget {
                 suffix: '${state.brightness}%',
                 onChanged: (value) => state.setBrightness(value.round()),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.s24),
               _FavoriteColors(state: state),
-              const SizedBox(height: 17),
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.s24),
               _AdvancedControls(state: state),
-              const SizedBox(height: 18),
+              const SizedBox(height: Space.s24),
               Row(
                 children: [
                   const _SectionHeading('Quick palette'),
@@ -660,11 +550,11 @@ class _HomeTab extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.s8),
               _PresetPalette(state: state),
-              const SizedBox(height: 18),
+              const SizedBox(height: Space.s24),
               _SectionHeading('Saved looks'),
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.s12),
               if (state.scenes.isEmpty)
                 _EmptyHint(
                   icon: Icons.bookmark_add_outlined,
@@ -697,172 +587,139 @@ class _LightHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = state.isDark;
+    final z = context.zora;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final powerLabel = !state.isConnected
+        ? 'Connect a light'
+        : state.isOn
+        ? 'Turn light off'
+        : 'Turn light on';
     return Container(
-      height: 154,
-      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.all(Space.s20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: dark
-              ? [
-                  const Color(0xff1b2821),
-                  const Color(0xff151a17),
-                  const Color(0xff17201b),
-                ]
-              : [const Color(0xffe7f4dc), const Color(0xffedf3e9)],
-        ),
-        border: Border.all(color: color.withValues(alpha: .2)),
+        color: z.surface,
+        borderRadius: BorderRadius.circular(Radii.sheet),
+        border: Border.all(color: z.borderSubtle),
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            right: -35,
-            top: -73,
-            child: Container(
-              width: 240,
-              height: 240,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: state.isOn ? .27 : .09),
-                    blurRadius: 65,
-                    spreadRadius: 20,
-                  ),
-                ],
+          Row(
+            children: [
+              Icon(
+                state.isConnected
+                    ? Icons.bluetooth_connected_rounded
+                    : Icons.bluetooth_disabled_rounded,
+                size: 18,
+                color: z.text,
               ),
-            ),
+              const SizedBox(width: Space.s8),
+              Expanded(
+                child: Text(
+                  state.deviceName ?? 'Your ambient light',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ZoraText.secondary.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: z.textSecondary,
+                  ),
+                ),
+              ),
+              if (state.rssi != null)
+                Text(
+                  '${state.rssi} dBm',
+                  style: ZoraText.label.copyWith(
+                    color: z.textSecondary,
+                    fontFeatures: ZoraText.tabular,
+                  ),
+                ),
+            ],
           ),
-          Positioned(
-            right: 20,
-            bottom: 12,
-            child: Icon(
-              Icons.waves_rounded,
-              size: 105,
-              color: color.withValues(alpha: .12),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 18, 17),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          const SizedBox(height: Space.s20),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Live preview of the strip's color: product content, kept in
+              // its own region so the surrounding UI stays grayscale.
+              Semantics(
+                label: 'Current light color preview',
+                child: AnimatedContainer(
+                  duration: reduceMotion ? Duration.zero : StudioMotion.state,
+                  curve: StudioMotion.standard,
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: state.isOn ? color : color.withValues(alpha: .35),
+                    borderRadius: BorderRadius.circular(Radii.card),
+                    border: Border.all(color: z.borderStrong),
+                  ),
+                ),
+              ),
+              const SizedBox(width: Space.s16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
+                    Text(
+                      state.isOn ? 'Your light is on' : 'Ready when you are',
+                      style: ZoraText.title.copyWith(color: z.text),
+                    ),
+                    const SizedBox(height: Space.s4),
+                    Text(
                       state.isConnected
-                          ? Icons.bluetooth_connected_rounded
-                          : Icons.bluetooth_rounded,
-                      size: 15,
-                      color: const Color(0xffb2ed79),
-                    ),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: Text(
-                        state.deviceName ?? 'Your ambient light',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Theme.of(context).colorScheme.onSurface
-                              .withValues(alpha: .75),
-                        ),
-                      ),
-                    ),
-                    if (state.rssi != null)
-                      Text(
-                        '${state.rssi} dBm',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Theme.of(context).colorScheme.onSurface
-                              .withValues(alpha: .45),
-                        ),
-                      ),
-                  ],
-                ),
-                const Spacer(),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            state.isOn
-                                ? 'Your light is on'
-                                : 'Ready when you are',
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -.45,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            state.isConnected
-                                ? 'Tap the switch to ${state.isOn ? 'wind down' : 'bring it to life'}'
-                                : state.lastDeviceId == null
-                                ? 'Connect a light to start creating'
-                                : state.isConnecting
-                                ? 'Reconnecting to your saved light…'
-                                : 'Your light is saved · reconnect from Lights',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withValues(alpha: .55),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(19),
-                      onTap: () => state.isConnected
-                          ? state.setPower(!state.isOn)
-                          : state.selectTab(3),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 240),
-                        width: 55,
-                        height: 55,
-                        decoration: BoxDecoration(
-                          color: state.isOn
-                              ? const Color(0xffb2ed79)
-                              : (dark
-                                    ? const Color(0xff2d3530)
-                                    : const Color(0xffdce5d7)),
-                          borderRadius: BorderRadius.circular(19),
-                          boxShadow: state.isOn
-                              ? [
-                                  BoxShadow(
-                                    color: color.withValues(alpha: .23),
-                                    blurRadius: 22,
-                                  ),
-                                ]
-                              : [],
-                        ),
-                        child: Icon(
-                          state.isOn
-                              ? Icons.power_settings_new_rounded
-                              : Icons.power_rounded,
-                          color: state.isOn
-                              ? const Color(0xff172011)
-                              : Theme.of(context).colorScheme.onSurface
-                                    .withValues(alpha: .58),
-                          size: 26,
-                        ),
+                          ? 'Tap the switch to ${state.isOn ? 'wind down' : 'bring it to life'}'
+                          : !state.hasSavedLights
+                          ? 'Connect a light to start creating'
+                          : state.isConnecting
+                          ? 'Reconnecting to your saved lights…'
+                          : 'Saved · reconnect from Lights',
+                      style: ZoraText.label.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: z.textSecondary,
                       ),
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: Space.s8),
+              Semantics(
+                button: true,
+                toggled: state.isConnected ? state.isOn : null,
+                label: powerLabel,
+                excludeSemantics: true,
+                child: Tooltip(
+                  message: powerLabel,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(Radii.card),
+                    onTap: () => state.isConnected
+                        ? state.setPower(!state.isOn)
+                        : state.selectTab(3),
+                    child: AnimatedContainer(
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : StudioMotion.state,
+                      curve: StudioMotion.standard,
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: state.isOn ? z.primary : z.surface,
+                        borderRadius: BorderRadius.circular(Radii.card),
+                        border: Border.all(
+                          color: state.isOn ? z.primary : z.borderStrong,
+                        ),
+                      ),
+                      child: Icon(
+                        state.isOn
+                            ? Icons.power_settings_new_rounded
+                            : Icons.power_off_rounded,
+                        color: state.isOn ? z.onPrimary : z.text,
+                        size: 26,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -901,7 +758,8 @@ class _ColorWheel extends StatelessWidget {
               child: CustomPaint(
                 painter: _WheelPainter(
                   hsv,
-                  Theme.of(context).colorScheme.surface,
+                  context.zora.canvas,
+                  context.zora.text,
                 ),
                 child: Center(
                   child: Container(
@@ -911,16 +769,9 @@ class _ColorWheel extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: selected,
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.surface,
-                        width: 6,
+                        color: context.zora.borderStrong,
+                        width: 1,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: selected.withValues(alpha: .4),
-                          blurRadius: 26,
-                          spreadRadius: 1,
-                        ),
-                      ],
                     ),
                   ),
                 ),
@@ -934,9 +785,10 @@ class _ColorWheel extends StatelessWidget {
 }
 
 class _WheelPainter extends CustomPainter {
-  const _WheelPainter(this.hsv, this.surfaceColor);
+  const _WheelPainter(this.hsv, this.surfaceColor, this.inkColor);
   final HSVColor hsv;
   final Color surfaceColor;
+  final Color inkColor;
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -944,13 +796,13 @@ class _WheelPainter extends CustomPainter {
     final ringPaint = Paint()
       ..shader = const SweepGradient(
         colors: [
-          Color(0xffff5252),
-          Color(0xffffdc52),
-          Color(0xff54ee89),
-          Color(0xff48d6ff),
-          Color(0xff7964ff),
-          Color(0xffed56d1),
-          Color(0xffff5252),
+          Color(0xffff5252), // studio-allow
+          Color(0xffffdc52), // studio-allow
+          Color(0xff54ee89), // studio-allow
+          Color(0xff48d6ff), // studio-allow
+          Color(0xff7964ff), // studio-allow
+          Color(0xffed56d1), // studio-allow
+          Color(0xffff5252), // studio-allow
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius, ringPaint);
@@ -968,13 +820,17 @@ class _WheelPainter extends CustomPainter {
       center.dx + math.cos(hsv.hue * math.pi / 180) * radius * .89,
       center.dy + math.sin(hsv.hue * math.pi / 180) * radius * .89,
     );
-    canvas.drawCircle(pos, 8, Paint()..color = Colors.white);
-    canvas.drawCircle(pos, 5.2, Paint()..color = hsv.toColor());
+    // Thumb: ink ring plus a paper gap so it reads on every hue and theme.
+    canvas.drawCircle(pos, 11, Paint()..color = inkColor);
+    canvas.drawCircle(pos, 9, Paint()..color = surfaceColor);
+    canvas.drawCircle(pos, 6.5, Paint()..color = hsv.toColor());
   }
 
   @override
   bool shouldRepaint(covariant _WheelPainter oldDelegate) =>
-      oldDelegate.hsv != hsv || oldDelegate.surfaceColor != surfaceColor;
+      oldDelegate.hsv != hsv ||
+      oldDelegate.surfaceColor != surfaceColor ||
+      oldDelegate.inkColor != inkColor;
 }
 
 class _FavoriteColors extends StatelessWidget {
@@ -992,35 +848,45 @@ class _FavoriteColors extends StatelessWidget {
             0xffd28bff,
           ]
         : state.favorites.take(8).toList();
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: colors
-          .map(
-            (value) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              child: InkWell(
-                onTap: () => state.setColor(0xff000000 | value),
-                borderRadius: BorderRadius.circular(30),
-                child: Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: Color(0xff000000 | value),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color:
-                          Color(0xff000000 | value) ==
-                              Color(state.selectedColor)
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: .13),
-                      width: 2,
-                    ),
-                  ),
+    final z = context.zora;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Space.s4,
+      runSpacing: Space.s4,
+      children: colors.map((value) {
+        final swatch = Color(0xff000000 | value);
+        final selected = swatch == Color(state.selectedColor);
+        return Semantics(
+          button: true,
+          selected: selected,
+          label: 'Favorite color ${_hex(swatch)}',
+          child: InkWell(
+            onTap: () => state.setColor(0xff000000 | value),
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected ? z.text : Colors.transparent, // studio-allow
+                  width: StudioLayout.focusRing,
+                ),
+              ),
+              child: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: swatch,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: z.borderSubtle),
                 ),
               ),
             ),
-          )
-          .toList(),
+          ),
+        );
+      }).toList(),
     );
   }
 }
@@ -1032,39 +898,48 @@ class _AdvancedControls extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: _panel(context),
     child: ExpansionTile(
-      tilePadding: const EdgeInsets.symmetric(horizontal: 15),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 15),
-      leading: const Icon(Icons.tune_rounded, size: 19),
+      tilePadding: const EdgeInsets.symmetric(horizontal: Space.s16),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      leading: const Icon(Icons.tune_rounded, size: 20),
       title: const Text(
         'Fine tune',
-        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
       ),
-      subtitle: const Text(
+      subtitle: Text(
         'Temperature, motion & sound',
-        style: TextStyle(fontSize: 10),
+        style: ZoraText.label.copyWith(
+          fontWeight: FontWeight.w400,
+          color: context.zora.textSecondary,
+        ),
       ),
       shape: const RoundedRectangleBorder(),
       collapsedShape: const RoundedRectangleBorder(),
       children: [
-        _SliderLine(
-          icon: Icons.thermostat_rounded,
-          title: 'Warmth',
-          value: state.temperature,
-          onChanged: (v) => state.setTemperature(v.round()),
-        ),
+        if (state.supportsTemperature)
+          _SliderLine(
+            icon: Icons.thermostat_rounded,
+            title: 'Warmth',
+            value: state.temperature,
+            onChanged: (v) => state.setTemperature(v.round()),
+          ),
         _SliderLine(
           icon: Icons.speed_rounded,
           title: 'Effect speed',
           value: state.speed,
           onChanged: (v) => state.setSpeed(v.round()),
         ),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('React to music', style: TextStyle(fontSize: 12)),
-          secondary: const Icon(Icons.graphic_eq_rounded, size: 19),
-          value: state.isMicOn,
-          onChanged: state.setMic,
-        ),
+        if (state.supportsMic)
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('React to music', style: TextStyle(fontSize: 14)),
+            subtitle: const Text(
+              'Uses the controller’s built-in microphone',
+              style: TextStyle(fontSize: 12),
+            ),
+            secondary: const Icon(Icons.graphic_eq_rounded, size: 20),
+            value: state.isMicOn,
+            onChanged: state.setMic,
+          ),
       ],
     ),
   );
@@ -1087,26 +962,26 @@ class _SliderCard extends StatelessWidget {
   final String? helper;
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(15, 12, 15, 8),
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
     decoration: _panel(context),
     child: Column(
       children: [
         Row(
           children: [
-            Icon(icon, size: 17, color: const Color(0xffb2ed79)),
-            const SizedBox(width: 9),
+            Icon(icon, size: 18, color: context.zora.text),
+            const SizedBox(width: Space.s8),
             Text(
               title,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             const Spacer(),
             Text(
               suffix,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: .7),
+                color: context.zora.text,
+                fontFeatures: ZoraText.tabular,
               ),
             ),
           ],
@@ -1118,15 +993,18 @@ class _SliderCard extends StatelessWidget {
               padding: const EdgeInsets.only(left: 26, top: 4),
               child: Text(
                 helper!,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Theme.of(context).colorScheme.onSurface
-                      .withValues(alpha: .5),
-                ),
+                style: TextStyle(fontSize: 12, color: context.zora.textMuted),
               ),
             ),
           ),
-        Slider(value: value.toDouble(), min: 0, max: 100, onChanged: onChanged),
+        Slider(
+          value: value.toDouble(),
+          min: 0,
+          max: 100,
+          label: suffix,
+          semanticFormatterCallback: (_) => '$title $suffix',
+          onChanged: onChanged,
+        ),
       ],
     ),
   );
@@ -1146,30 +1024,27 @@ class _SliderLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Icon(
-        icon,
-        size: 18,
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .65),
-      ),
+      Icon(icon, size: 18, color: context.zora.textSecondary),
       const SizedBox(width: 10),
       SizedBox(
         width: 82,
-        child: Text(title, style: const TextStyle(fontSize: 11)),
+        child: Text(title, style: const TextStyle(fontSize: 12)),
       ),
       Expanded(
         child: Slider(
           value: value.toDouble(),
           min: 0,
           max: 100,
+          semanticFormatterCallback: (v) => '$title ${v.round()}%',
           onChanged: onChanged,
         ),
       ),
       SizedBox(
-        width: 35,
+        width: 40,
         child: Text(
           '$value%',
           textAlign: TextAlign.end,
-          style: const TextStyle(fontSize: 10),
+          style: const TextStyle(fontSize: 12, fontFeatures: ZoraText.tabular),
         ),
       ),
     ],
@@ -1191,40 +1066,58 @@ class _PresetPalette extends StatelessWidget {
     0xfffff1d3,
   ];
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 9,
-    runSpacing: 9,
-    children: presets
-        .map(
-          (value) => InkWell(
-            borderRadius: BorderRadius.circular(16),
+  Widget build(BuildContext context) {
+    final z = context.zora;
+    return Wrap(
+      spacing: Space.s8,
+      runSpacing: Space.s8,
+      children: presets.map((value) {
+        final favorite = state.hasFavorite(value);
+        final selected = Color(value) == Color(state.selectedColor);
+        return Semantics(
+          button: true,
+          selected: selected,
+          label:
+              'Preset ${_hex(Color(value))}${favorite ? ', favorite' : ''}. Long press to ${favorite ? 'remove from' : 'add to'} favorites',
+          excludeSemantics: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(Radii.control),
             onTap: () => state.setColor(value, debounce: false),
             onLongPress: () => state.toggleFavorite(value),
             child: Container(
-              width: 36,
-              height: 36,
+              width: 44,
+              height: 44,
+              alignment: Alignment.bottomRight,
+              padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 color: Color(value),
-                borderRadius: BorderRadius.circular(13),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(value).withValues(alpha: .12),
-                    blurRadius: 10,
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(Radii.control),
+                border: Border.all(
+                  color: selected ? z.text : z.borderSubtle,
+                  width: selected ? StudioLayout.focusRing : 1,
+                ),
               ),
-              child: state.hasFavorite(value)
-                  ? const Icon(
-                      Icons.favorite_rounded,
-                      size: 14,
-                      color: Colors.white,
+              child: favorite
+                  ? Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: z.scrim,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.favorite_rounded,
+                        size: 11,
+                        color: z.onMedia,
+                      ),
                     )
                   : null,
             ),
           ),
-        )
-        .toList(),
-  );
+        );
+      }).toList(),
+    );
+  }
 }
 
 class _EffectsTab extends StatefulWidget {
@@ -1238,16 +1131,23 @@ class _EffectsTabState extends State<_EffectsTab> {
   final search = TextEditingController();
   String query = '';
   int filter = 0;
-  List<int> get matches => List.generate(patternNames.length, (i) => i)
-      .where(
-        (i) =>
-            patternNames[i].toLowerCase().contains(query.toLowerCase()) &&
-            (filter == 0 ||
-                (filter == 1 && i > 0 && i <= 40) ||
-                (filter == 2 && i > 40 && i <= 120) ||
-                (filter == 3 && i > 120)),
-      )
-      .toList();
+  List<int> get matches {
+    final effects = widget.state.effects;
+    final category = switch (filter) {
+      1 => EffectCategory.flow,
+      2 => EffectCategory.pulse,
+      3 => EffectCategory.ambient,
+      _ => null,
+    };
+    return List.generate(effects.length, (i) => i)
+        .where(
+          (i) =>
+              effects[i].name.toLowerCase().contains(query.toLowerCase()) &&
+              (category == null || i == 0 || effects[i].category == category),
+        )
+        .toList();
+  }
+
   @override
   void dispose() {
     search.dispose();
@@ -1257,13 +1157,14 @@ class _EffectsTabState extends State<_EffectsTab> {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _PageHeader(
+      const _PageHeader(
         title: 'Effects',
         subtitle: 'Give your light a little motion.',
         icon: Icons.auto_awesome_rounded,
       ),
+      _EffectScopeNote(state: widget.state),
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 5, 20, 10),
+        padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, Space.s12),
         child: TextField(
           controller: search,
           onChanged: (value) => setState(() => query = value),
@@ -1273,26 +1174,22 @@ class _EffectsTabState extends State<_EffectsTab> {
             suffixIcon: query.isEmpty
                 ? null
                 : IconButton(
+                    tooltip: 'Clear search',
                     onPressed: () {
                       search.clear();
                       setState(() => query = '');
                     },
                     icon: const Icon(Icons.close_rounded),
                   ),
-            filled: true,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(17),
-              borderSide: BorderSide.none,
-            ),
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
           ),
         ),
       ),
       SizedBox(
-        height: 39,
+        height: 48,
         child: ListView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: _gutter),
           children: [
             for (final entry in const [
               (0, 'All'),
@@ -1312,22 +1209,27 @@ class _EffectsTabState extends State<_EffectsTab> {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(22, 3, 22, 5),
+        padding: const EdgeInsets.fromLTRB(
+          _gutter,
+          Space.s8,
+          _gutter,
+          Space.s8,
+        ),
         child: Row(
           children: [
             Text(
               '${matches.length} looks',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface,
+                color: context.zora.text,
+                fontFeatures: ZoraText.tabular,
               ),
             ),
             const Spacer(),
             Icon(
               Icons.speed_rounded,
               size: 16,
-              color: Theme.of(context).colorScheme.onSurface
-                  .withValues(alpha: .6),
+              color: context.zora.textSecondary,
             ),
             Expanded(
               child: Slider(
@@ -1339,7 +1241,7 @@ class _EffectsTabState extends State<_EffectsTab> {
             ),
             Text(
               '${widget.state.speed}%',
-              style: const TextStyle(fontSize: 10),
+              style: const TextStyle(fontSize: 12),
             ),
           ],
         ),
@@ -1353,39 +1255,34 @@ class _EffectsTabState extends State<_EffectsTab> {
                 ),
               )
             : GridView.builder(
-                padding: const EdgeInsets.fromLTRB(18, 5, 18, 20),
+                padding: const EdgeInsets.fromLTRB(
+                  _gutter,
+                  Space.s4,
+                  _gutter,
+                  Space.s24,
+                ),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
+                  mainAxisSpacing: Space.s12,
+                  crossAxisSpacing: Space.s12,
                   childAspectRatio: 1.65,
                 ),
                 itemCount: matches.length,
                 itemBuilder: (context, index) {
                   final i = matches[index];
                   final selected = widget.state.pattern == i;
-                  final hue = (i * 47 + 55) % 360;
-                  final fxColor = HSVColor.fromAHSV(
-                    1,
-                    hue.toDouble(),
-                    .55,
-                    .95,
-                  ).toColor();
+                  final z = context.zora;
                   return InkWell(
                     onTap: () => widget.state.setPattern(i),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(Radii.card),
                     child: Container(
-                      padding: const EdgeInsets.all(13),
+                      padding: const EdgeInsets.all(Space.s12),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        color: selected
-                            ? fxColor.withValues(alpha: .15)
-                            : Theme.of(context).colorScheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(Radii.card),
+                        color: selected ? z.surfaceSubtle : z.surface,
                         border: Border.all(
-                          color: selected
-                              ? fxColor.withValues(alpha: .65)
-                              : Theme.of(context).colorScheme.outlineVariant
-                                    .withValues(alpha: .3),
+                          color: selected ? z.text : z.borderSubtle,
+                          width: selected ? StudioLayout.focusRing : 1,
                         ),
                       ),
                       child: Column(
@@ -1397,14 +1294,16 @@ class _EffectsTabState extends State<_EffectsTab> {
                                 width: 28,
                                 height: 28,
                                 decoration: BoxDecoration(
-                                  color: fxColor.withValues(alpha: .18),
-                                  borderRadius: BorderRadius.circular(10),
+                                  color: selected ? z.primary : z.surfaceSubtle,
+                                  borderRadius: BorderRadius.circular(
+                                    Radii.compact,
+                                  ),
                                 ),
                                 child: Icon(
                                   i == 0
                                       ? Icons.circle_outlined
                                       : Icons.waves_rounded,
-                                  color: fxColor,
+                                  color: selected ? z.onPrimary : z.text,
                                   size: 16,
                                 ),
                               ),
@@ -1412,29 +1311,30 @@ class _EffectsTabState extends State<_EffectsTab> {
                               if (selected)
                                 Icon(
                                   Icons.check_circle_rounded,
-                                  size: 17,
-                                  color: fxColor,
+                                  size: 18,
+                                  color: z.text,
+                                  semanticLabel: 'Active',
                                 ),
                             ],
                           ),
                           const Spacer(),
                           Text(
-                            patternNames[i],
+                            widget.state.effects[i].name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
-                              fontSize: 11,
+                              fontSize: 14,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'LOOK ${i.toString().padLeft(3, '0')}',
                             style: TextStyle(
-                              fontSize: 8,
+                              fontSize: 12,
                               letterSpacing: 1.4,
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withValues(alpha: .45),
+                              fontFeatures: ZoraText.tabular,
+                              color: context.zora.textMuted,
                             ),
                           ),
                         ],
@@ -1454,34 +1354,30 @@ class _StudioTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomScrollView(
     slivers: [
+      const SliverToBoxAdapter(
+        child: _PageHeader(
+          title: 'Studio',
+          subtitle: 'Save a mood. Bring it back anytime.',
+          icon: Icons.grid_view_rounded,
+        ),
+      ),
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(21, 12, 21, 28),
+        padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, Space.s32),
         sliver: SliverList.list(
           children: [
-            _PageHeader(
-              title: 'Studio',
-              subtitle: 'Save a mood. Bring it back anytime.',
-              icon: Icons.grid_view_rounded,
-              compact: true,
-            ),
-            const SizedBox(height: 10),
             _StudioFeatureCard(state: state),
-            const SizedBox(height: 22),
+            const SizedBox(height: Space.s24),
             Row(
               children: [
                 const _SectionHeading('Your looks'),
                 const Spacer(),
                 Text(
                   '${state.scenes.length} saved',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Theme.of(context).colorScheme.onSurface
-                        .withValues(alpha: .5),
-                  ),
+                  style: TextStyle(fontSize: 12, color: context.zora.textMuted),
                 ),
               ],
             ),
-            const SizedBox(height: 11),
+            const SizedBox(height: Space.s12),
             if (state.scenes.isEmpty)
               _EmptyHint(
                 icon: Icons.collections_bookmark_outlined,
@@ -1494,9 +1390,9 @@ class _StudioTab extends StatelessWidget {
                   child: _SceneCard(state: state, scene: scene),
                 ),
               ),
-            const SizedBox(height: 20),
+            const SizedBox(height: Space.s24),
             const _SectionHeading('Recent activity'),
-            const SizedBox(height: 10),
+            const SizedBox(height: Space.s12),
             if (state.activity.isEmpty)
               _EmptyHint(
                 icon: Icons.history_rounded,
@@ -1510,16 +1406,16 @@ class _StudioTab extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.circle,
                             size: 6,
-                            color: Color(0xffb2ed79),
+                            color: context.zora.textSecondary,
                           ),
                           const SizedBox(width: 11),
                           Expanded(
                             child: Text(
                               line,
-                              style: const TextStyle(fontSize: 11),
+                              style: const TextStyle(fontSize: 12),
                             ),
                           ),
                         ],
@@ -1537,67 +1433,61 @@ class _StudioFeatureCard extends StatelessWidget {
   const _StudioFeatureCard({required this.state});
   final AppState state;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(22),
-      gradient: const LinearGradient(
-        colors: [Color(0xff263829), Color(0xff1a211d)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+  Widget build(BuildContext context) {
+    final z = context.zora;
+    return Container(
+      padding: const EdgeInsets.all(Space.s20),
+      decoration: BoxDecoration(
+        color: z.surface,
+        borderRadius: BorderRadius.circular(Radii.sheet),
+        border: Border.all(color: z.borderSubtle),
       ),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.auto_awesome_rounded,
-              color: Color(0xffb2ed79),
-              size: 19,
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              'Make it yours',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-                color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.auto_awesome_rounded, color: z.text, size: 20),
+              const SizedBox(width: Space.s8),
+              Expanded(
+                child: Text(
+                  'Make it yours',
+                  style: ZoraText.title.copyWith(color: z.text),
+                ),
               ),
-            ),
-            const Spacer(),
-            Icon(
-              Icons.palette_outlined,
-              color: Color(state.selectedColor),
-              size: 25,
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Save your current color, brightness and effect as one tap.',
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: .65),
-            fontSize: 11,
+              // Current light color, shown as content.
+              Semantics(
+                label: 'Current color',
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: Color(state.selectedColor),
+                    borderRadius: BorderRadius.circular(Radii.compact),
+                    border: Border.all(color: z.borderStrong),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 14),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xffb2ed79),
-              foregroundColor: const Color(0xff172011),
-            ),
-            onPressed: () => _saveLook(context, state),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Save current look'),
+          const SizedBox(height: Space.s8),
+          Text(
+            'Save your current color, brightness and effect as one tap.',
+            style: ZoraText.secondary.copyWith(color: z.textSecondary),
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: Space.s16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => _saveLook(context, state),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Save current look'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 Future<void> _saveLook(BuildContext context, AppState state) async {
@@ -1665,9 +1555,9 @@ class _SceneCard extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: () => state.applyScene(scene),
     onLongPress: () => _deleteScene(context, state, scene),
-    borderRadius: BorderRadius.circular(19),
+    borderRadius: BorderRadius.circular(Radii.card),
     child: Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(Space.s12),
       decoration: _panel(context),
       child: Row(
         children: [
@@ -1676,12 +1566,8 @@ class _SceneCard extends StatelessWidget {
             height: 49,
             decoration: BoxDecoration(
               color: Color(scene.color),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: const Icon(
-              Icons.wb_sunny_rounded,
-              color: Colors.white,
-              size: 21,
+              borderRadius: BorderRadius.circular(Radii.control),
+              border: Border.all(color: context.zora.borderSubtle),
             ),
           ),
           const SizedBox(width: 12),
@@ -1695,28 +1581,24 @@ class _SceneCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${scene.brightness}% brightness  ·  ${scene.pattern == 0 ? 'Solid color' : patternNames[scene.pattern]}',
+                  '${scene.brightness}% brightness  ·  ${_sceneEffectName(scene)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Theme.of(context).colorScheme.onSurface
-                        .withValues(alpha: .55),
-                  ),
+                  style: TextStyle(fontSize: 12, color: context.zora.textMuted),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 6),
           IconButton(
-            tooltip: 'Delete look',
+            tooltip: 'Remove look',
             onPressed: () => _deleteScene(context, state, scene),
-            icon: const Icon(Icons.more_horiz_rounded),
+            icon: const Icon(Icons.delete_outline_rounded),
           ),
         ],
       ),
@@ -1756,9 +1638,9 @@ class _SceneChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: () => state.applyScene(scene),
-    borderRadius: BorderRadius.circular(18),
+    borderRadius: BorderRadius.circular(Radii.card),
     child: Container(
-      width: 130,
+      width: 140,
       padding: const EdgeInsets.all(10),
       decoration: _panel(context),
       child: Row(
@@ -1768,7 +1650,8 @@ class _SceneChip extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               color: Color(scene.color),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(Radii.compact),
+              border: Border.all(color: context.zora.borderSubtle),
             ),
           ),
           const SizedBox(width: 8),
@@ -1777,7 +1660,7 @@ class _SceneChip extends StatelessWidget {
               scene.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -1790,207 +1673,477 @@ class _DevicesTab extends StatelessWidget {
   const _DevicesTab({required this.state});
   final AppState state;
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      _PageHeader(
-        title: 'My lights',
-        subtitle: 'One little tap away from a new mood.',
-        icon: Icons.bluetooth_rounded,
-        state: state,
-      ),
-      if (state.errorMessage != null)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-          child: _ErrorBanner(message: state.errorMessage!),
+  Widget build(BuildContext context) {
+    final z = context.zora;
+    final lights = state.lights;
+    final nearby = state.devices;
+    return Column(
+      children: [
+        _PageHeader(
+          title: 'Lights',
+          subtitle: 'Connect several and control them together.',
+          icon: Icons.bluetooth_rounded,
+          trailing: IconButton(
+            tooltip: 'Scan again',
+            onPressed: state.scan,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
         ),
-      if (state.lastDeviceId != null)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-          child: _SavedDeviceCard(state: state),
-        ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(21, 4, 21, 12),
-        child: Row(
-          children: [
-            const _SectionHeading('Nearby devices'),
-            const Spacer(),
-            Text(
-              '${state.devices.length} found',
-              style: TextStyle(
-                fontSize: 11,
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: .5),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, Space.s16),
+            children: [
+              if (state.errorMessage != null) ...[
+                _ErrorBanner(
+                  message: state.errorMessage!,
+                  onDismiss: state.clearError,
+                ),
+                const SizedBox(height: Space.s12),
+              ],
+              if (lights.isNotEmpty) ...[
+                Row(
+                  children: [
+                    const _SectionHeading('Your lights'),
+                    const Spacer(),
+                    Text(
+                      '${state.connectedCount} of ${lights.length} connected',
+                      style: ZoraText.label.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: z.textSecondary,
+                        fontFeatures: ZoraText.tabular,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.s12),
+                for (final link in lights) ...[
+                  _LightCard(state: state, link: link),
+                  const SizedBox(height: Space.s12),
+                ],
+                const SizedBox(height: Space.s12),
+              ],
+              Row(
+                children: [
+                  const _SectionHeading('Nearby'),
+                  const Spacer(),
+                  if (state.isScanning)
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  const SizedBox(width: Space.s8),
+                  Text(
+                    '${nearby.length} found',
+                    style: ZoraText.label.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: z.textSecondary,
+                      fontFeatures: ZoraText.tabular,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-      ),
-      Expanded(
-        child: state.devices.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 35),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'Show all Bluetooth devices',
+                  style: TextStyle(fontSize: 14),
+                ),
+                subtitle: const Text(
+                  'For lights with unusual names',
+                  style: TextStyle(fontSize: 12),
+                ),
+                value: state.showAllDevices,
+                onChanged: state.setShowAllDevices,
+              ),
+              if (nearby.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.s24),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 72,
-                        height: 72,
+                        width: 64,
+                        height: 64,
                         decoration: BoxDecoration(
-                          color: const Color(0xffb2ed79).withValues(alpha: .12),
+                          color: z.surfaceSubtle,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           state.isScanning
                               ? Icons.radar_rounded
                               : Icons.bluetooth_searching_rounded,
-                          color: const Color(0xffb2ed79),
-                          size: 31,
+                          color: z.text,
+                          size: 28,
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: Space.s12),
                       Text(
                         state.isScanning
-                            ? 'Looking for your light…'
-                            : state.lastDeviceId != null
-                            ? 'Your light is saved above'
-                            : 'Let’s find your light',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 17,
-                        ),
+                            ? 'Looking for lights…'
+                            : lights.isEmpty
+                            ? 'Let’s find your light'
+                            : 'Add another light',
+                        style: ZoraText.title.copyWith(color: z.text),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: Space.s4),
                       Text(
-                        state.lastDeviceId != null
-                            ? 'You can reconnect to it anytime. Scan to find another light.'
-                            : 'Keep the controller powered and nearby. Your phone will discover LEDDMX Bluetooth lights.',
+                        'Power the controller and keep it close. Works with LEDDMX, ELK-BLEDOM, MELK, Triones, LEDBLE and SP110E controllers.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 11,
-                          height: 1.5,
-                          color: Theme.of(context).colorScheme.onSurface
-                              .withValues(alpha: .58),
+                        style: ZoraText.secondary.copyWith(
+                          color: z.textSecondary,
                         ),
                       ),
                     ],
                   ),
-                ),
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                itemCount: state.devices.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 9),
-                itemBuilder: (context, index) {
-                  final result = state.devices[index];
-                  final name = result.device.platformName.isNotEmpty
-                      ? result.device.platformName
-                      : result.advertisementData.advName;
-                  return _DeviceRow(
-                    name: name,
+                )
+              else
+                for (final result in nearby) ...[
+                  _DeviceRow(
+                    name: AppState.nameOf(result),
                     rssi: result.rssi,
-                    connecting:
-                        state.isConnecting &&
-                        state.device?.remoteId == result.device.remoteId,
-                    connected:
-                        state.isConnected &&
-                        state.device?.remoteId == result.device.remoteId,
+                    detail: guessFamily(AppState.nameOf(result)).label,
+                    connecting: state.isConnectingTo(
+                      result.device.remoteId.str,
+                    ),
+                    connected: false,
                     onTap: () => state.connect(result.device),
-                  );
-                },
-              ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-        child: SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: state.isScanning ? state.stopScan : state.scan,
-            icon: Icon(
-              state.isScanning
-                  ? Icons.stop_circle_outlined
-                  : Icons.radar_rounded,
-            ),
-            label: Text(
-              state.isScanning ? 'Stop searching' : 'Scan for lights',
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-class _SavedDeviceCard extends StatelessWidget {
-  const _SavedDeviceCard({required this.state});
-  final AppState state;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(15),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(20),
-      color: const Color(0xffb2ed79).withValues(alpha: .11),
-      border: Border.all(color: const Color(0xffb2ed79).withValues(alpha: .24)),
-    ),
-    child: Row(
-      children: [
-        const Icon(
-          Icons.lightbulb_circle_rounded,
-          color: Color(0xffb2ed79),
-          size: 35,
-        ),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                state.deviceName ?? 'RGB Light',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                state.isConnected
-                    ? 'Connected and ready'
-                    : state.isConnecting
-                    ? 'Reconnecting…'
-                    : 'Saved here · reconnect anytime',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Theme.of(context).colorScheme.onSurface
-                      .withValues(alpha: .55),
-                ),
-              ),
+                  ),
+                  const SizedBox(height: Space.s8),
+                ],
             ],
           ),
         ),
-        if (state.isConnected)
-          TextButton(
-            onPressed: () => state.disconnect(userInitiated: true),
-            child: const Text('Disconnect'),
-          )
-        else
-          TextButton.icon(
-            onPressed: state.isConnecting ? null : state.reconnectSaved,
-            icon: state.isConnecting
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.bluetooth_connected_rounded, size: 16),
-            label: Text(state.isConnecting ? 'Connecting' : 'Reconnect'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            _gutter,
+            Space.s8,
+            _gutter,
+            Space.s16,
           ),
-        IconButton(
-          tooltip: 'Forget this light',
-          onPressed: state.forgetSavedDevice,
-          icon: const Icon(Icons.delete_outline_rounded, size: 19),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: state.isScanning ? state.stopScan : state.scan,
+              icon: Icon(
+                state.isScanning
+                    ? Icons.stop_circle_outlined
+                    : Icons.radar_rounded,
+              ),
+              label: Text(
+                state.isScanning ? 'Stop searching' : 'Scan for lights',
+              ),
+            ),
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _LightCard extends StatelessWidget {
+  const _LightCard({required this.state, required this.link});
+  final AppState state;
+  final LightLink link;
+
+  @override
+  Widget build(BuildContext context) {
+    final z = context.zora;
+    final connected = link.isConnected;
+    final status = connected
+        ? 'Connected'
+        : link.isConnecting
+        ? 'Connecting…'
+        : link.error != null
+        ? 'Not connected · tap Reconnect'
+        : 'Not connected';
+    final protocol =
+        link.driver?.label ??
+        '${link.family.label}${link.saved.override == null ? '' : ' (manual)'}';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        Space.s16,
+        Space.s12,
+        Space.s4,
+        Space.s4,
+      ),
+      decoration: BoxDecoration(
+        color: z.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: connected ? z.borderStrong : z.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                connected
+                    ? Icons.lightbulb_rounded
+                    : Icons.lightbulb_outline_rounded,
+                color: z.text,
+                size: 24,
+              ),
+              const SizedBox(width: Space.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      link.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ZoraText.secondary.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: z.text,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        status,
+                        protocol,
+                        if (connected && link.rssi != null) '${link.rssi} dBm',
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ZoraText.label.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: z.textSecondary,
+                        fontFeatures: ZoraText.tabular,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (link.isConnecting)
+                const Padding(
+                  padding: EdgeInsets.all(Space.s12),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              else if (connected)
+                IconButton(
+                  tooltip: link.isOn
+                      ? 'Turn ${link.name} off'
+                      : 'Turn ${link.name} on',
+                  isSelected: link.isOn,
+                  style: IconButton.styleFrom(
+                    backgroundColor: link.isOn ? z.primary : z.surface,
+                    foregroundColor: link.isOn ? z.onPrimary : z.text,
+                    side: BorderSide(
+                      color: link.isOn ? z.primary : z.borderStrong,
+                    ),
+                  ),
+                  onPressed: () => state.setLightPower(link, !link.isOn),
+                  icon: Icon(
+                    link.isOn
+                        ? Icons.power_settings_new_rounded
+                        : Icons.power_off_rounded,
+                  ),
+                ),
+              const SizedBox(width: Space.s4),
+              PopupMenuButton<String>(
+                tooltip: 'More for ${link.name}',
+                onSelected: (value) => _onAction(context, value),
+                itemBuilder: (_) => [
+                  if (connected)
+                    const PopupMenuItem(
+                      value: 'identify',
+                      child: Text('Blink to identify'),
+                    ),
+                  const PopupMenuItem(value: 'rename', child: Text('Rename')),
+                  const PopupMenuItem(
+                    value: 'protocol',
+                    child: Text('Protocol…'),
+                  ),
+                  if (connected || link.isConnecting)
+                    const PopupMenuItem(
+                      value: 'disconnect',
+                      child: Text('Disconnect'),
+                    ),
+                  const PopupMenuItem(value: 'forget', child: Text('Forget')),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.s8),
+          Divider(height: 1, color: z.borderSubtle, endIndent: Space.s12),
+          Container(
+            height: Space.s48,
+            padding: const EdgeInsets.only(right: Space.s8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Use in Control and Effects',
+                    semanticsLabel: 'Use ${link.name} in Control and Effects',
+                    style: ZoraText.secondary.copyWith(color: z.text),
+                  ),
+                ),
+                if (!connected && !link.isConnecting)
+                  TextButton.icon(
+                    onPressed: () => state.reconnectLight(link),
+                    icon: const Icon(
+                      Icons.bluetooth_connected_rounded,
+                      size: 18,
+                    ),
+                    label: const Text('Reconnect'),
+                  ),
+                Switch(
+                  value: link.saved.included,
+                  onChanged: (v) => state.setIncluded(link, v),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _onAction(BuildContext context, String action) async {
+    switch (action) {
+      case 'identify':
+        await state.identify(link);
+      case 'rename':
+        final name = await showDialog<String>(
+          context: context,
+          builder: (_) => _TextPromptDialog(
+            title: 'Rename light',
+            initial: link.name,
+            hint: 'e.g. Desk strip',
+            action: 'Rename',
+          ),
+        );
+        if (name != null) state.renameLight(link, name);
+      case 'protocol':
+        if (!context.mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (_) => _ProtocolDialog(state: state, link: link),
+        );
+      case 'disconnect':
+        await state.disconnectLight(link);
+      case 'forget':
+        if (!context.mounted) return;
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text('Forget ${link.name}?'),
+            content: const Text(
+              'RGBElement will disconnect and stop reconnecting to this light. You can add it again by scanning.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Keep it'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Forget light'),
+              ),
+            ],
+          ),
+        );
+        if (ok == true) await state.forgetLight(link);
+    }
+  }
+}
+
+class _ProtocolDialog extends StatelessWidget {
+  const _ProtocolDialog({required this.state, required this.link});
+  final AppState state;
+  final LightLink link;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = link.saved.override;
+    Widget option(LightFamily? family, String title, String subtitle) {
+      final selected = current == family;
+      return ListTile(
+        selected: selected,
+        selectedColor: context.zora.text,
+        leading: Icon(
+          selected
+              ? Icons.radio_button_checked_rounded
+              : Icons.radio_button_unchecked_rounded,
+        ),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        onTap: () {
+          Navigator.pop(context);
+          state.setProtocolOverride(link, family);
+        },
+      );
+    }
+
+    return SimpleDialog(
+      title: const Text('Protocol'),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Text(
+            'Automatic works for most lights. Pick one manually if the light connects but ignores controls.',
+            style: ZoraText.secondary.copyWith(
+              color: context.zora.textSecondary,
+            ),
+          ),
+        ),
+        option(null, 'Automatic', 'Detect from name and Bluetooth services'),
+        for (final family in LightFamily.values)
+          option(family, family.label, family.detail),
+      ],
+    );
+  }
+}
+
+class _TextPromptDialog extends StatefulWidget {
+  const _TextPromptDialog({
+    required this.title,
+    required this.hint,
+    required this.action,
+    this.initial = '',
+  });
+  final String title, hint, action, initial;
+
+  @override
+  State<_TextPromptDialog> createState() => _TextPromptDialogState();
+}
+
+class _TextPromptDialogState extends State<_TextPromptDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final value = _controller.text.trim();
+    if (value.isNotEmpty) Navigator.pop(context, value);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      maxLength: 24,
+      decoration: InputDecoration(hintText: widget.hint),
+      onSubmitted: (_) => _submit(),
     ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(onPressed: _submit, child: Text(widget.action)),
+    ],
   );
 }
 
@@ -2001,7 +2154,9 @@ class _DeviceRow extends StatelessWidget {
     required this.connecting,
     required this.connected,
     required this.onTap,
+    this.detail,
   });
+  final String? detail;
   final String name;
   final int rssi;
   final bool connecting;
@@ -2009,28 +2164,31 @@ class _DeviceRow extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => ListTile(
-    onTap: onTap,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
-    tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
+    onTap: connecting ? null : onTap,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(Radii.card),
+      side: BorderSide(
+        color: connected ? context.zora.text : context.zora.borderSubtle,
+        width: connected ? StudioLayout.focusRing : 1,
+      ),
+    ),
+    tileColor: context.zora.surface,
     leading: Container(
       width: 42,
       height: 42,
       decoration: BoxDecoration(
-        color: const Color(0xffb2ed79).withValues(alpha: .13),
-        borderRadius: BorderRadius.circular(14),
+        color: context.zora.surfaceSubtle,
+        borderRadius: BorderRadius.circular(Radii.control),
       ),
-      child: const Icon(
-        Icons.lightbulb_outline_rounded,
-        color: Color(0xffb2ed79),
-      ),
+      child: Icon(Icons.lightbulb_outline_rounded, color: context.zora.text),
     ),
     title: Text(
       name.isEmpty ? 'Bluetooth light' : name,
-      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
     ),
     subtitle: Text(
-      '$rssi dBm  ·  ${_signalLabel(rssi)}',
-      style: const TextStyle(fontSize: 10),
+      ['$rssi dBm', _signalLabel(rssi), ?detail].join('  ·  '),
+      style: const TextStyle(fontSize: 12, fontFeatures: ZoraText.tabular),
     ),
     trailing: connecting
         ? const SizedBox(
@@ -2043,7 +2201,8 @@ class _DeviceRow extends StatelessWidget {
                 ? Icons.check_circle_rounded
                 : Icons.arrow_forward_ios_rounded,
             size: connected ? 20 : 14,
-            color: connected ? const Color(0xffb2ed79) : null,
+            color: context.zora.text,
+            semanticLabel: connected ? 'Connected' : null,
           ),
   );
 }
@@ -2060,40 +2219,83 @@ class _SettingsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomScrollView(
     slivers: [
+      const SliverToBoxAdapter(
+        child: _PageHeader(
+          title: 'Settings',
+          subtitle: 'Make RGBElement feel like yours.',
+          icon: Icons.settings_rounded,
+        ),
+      ),
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(21, 12, 21, 30),
+        padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, Space.s32),
         sliver: SliverList.list(
           children: [
-            _PageHeader(
-              title: 'Settings',
-              subtitle: 'Make RGBElement feel like yours.',
-              icon: Icons.settings_rounded,
-              compact: true,
-            ),
-            const SizedBox(height: 9),
             const _SectionHeading('Appearance'),
-            const SizedBox(height: 9),
+            const SizedBox(height: Space.s12),
             SwitchListTile.adaptive(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 15),
+              contentPadding: const EdgeInsets.symmetric(horizontal: Space.s16),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(17),
+                borderRadius: BorderRadius.circular(Radii.card),
               ),
-              tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
+              tileColor: context.zora.surface,
               title: const Text(
                 'Dark appearance',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               subtitle: const Text(
                 'A calmer look for nighttime',
-                style: TextStyle(fontSize: 10),
+                style: TextStyle(fontSize: 12),
               ),
               value: state.isDark,
               onChanged: state.setDark,
               secondary: const Icon(Icons.dark_mode_outlined),
             ),
-            const SizedBox(height: 19),
-            const _SectionHeading('Light compatibility'),
-            const SizedBox(height: 9),
+            const SizedBox(height: Space.s24),
+            const _SectionHeading('Supported controllers'),
+            const SizedBox(height: Space.s12),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: Space.s4),
+              decoration: _panel(context),
+              child: Column(
+                children: [
+                  for (final family in LightFamily.values)
+                    ListTile(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: Space.s16,
+                      ),
+                      leading: const Icon(Icons.check_rounded, size: 20),
+                      minLeadingWidth: Space.s24,
+                      title: Text(
+                        family.label,
+                        style: ZoraText.secondary.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: context.zora.text,
+                        ),
+                      ),
+                      subtitle: Text(
+                        family.detail,
+                        style: ZoraText.label.copyWith(
+                          fontWeight: FontWeight.w400,
+                          color: context.zora.textSecondary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.s24),
+            const _SectionHeading('LEDDMX firmware'),
+            const SizedBox(height: Space.s4),
+            Text(
+              'Only affects LEDDMX lights. Change one option at a time if a light connects but ignores controls.',
+              style: ZoraText.label.copyWith(
+                fontWeight: FontWeight.w400,
+                color: context.zora.textSecondary,
+              ),
+            ),
+            const SizedBox(height: Space.s12),
             Container(
               decoration: _panel(context),
               child: Column(
@@ -2162,21 +2364,21 @@ class _SettingsTab extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 19),
+            const SizedBox(height: Space.s24),
             const _SectionHeading('Sleep timer'),
-            const SizedBox(height: 9),
+            const SizedBox(height: Space.s12),
             Container(
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.all(Space.s16),
               decoration: _panel(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.nightlight_round,
                         size: 18,
-                        color: Color(0xffb2ed79),
+                        color: context.zora.text,
                       ),
                       const SizedBox(width: 9),
                       Expanded(
@@ -2185,7 +2387,7 @@ class _SettingsTab extends StatelessWidget {
                               ? 'Turn off automatically'
                               : 'Turns off in ${state.sleepMinutes} min',
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -2212,26 +2414,15 @@ class _SettingsTab extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 19),
+            const SizedBox(height: Space.s24),
             const _SectionHeading('About'),
-            const SizedBox(height: 9),
+            const SizedBox(height: Space.s12),
             Container(
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.all(Space.s16),
               decoration: _panel(context),
               child: Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: const Color(0xffb2ed79),
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: const Icon(
-                      Icons.blur_on_rounded,
-                      color: Color(0xff172011),
-                    ),
-                  ),
+                  const _BrandMark(size: 40, iconSize: 24),
                   const SizedBox(width: 11),
                   const Expanded(
                     child: Column(
@@ -2241,23 +2432,24 @@ class _SettingsTab extends StatelessWidget {
                           'RGBElement',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            fontSize: 12,
+                            fontSize: 14,
                           ),
                         ),
                         SizedBox(height: 3),
                         Text(
-                          'Made for your light · v1.0.0',
-                          style: TextStyle(fontSize: 10),
+                          'Made for your light · v$appVersion',
+                          style: TextStyle(fontSize: 12),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
+                    tooltip: 'About RGBElement',
                     onPressed: () => showAboutDialog(
                       context: context,
                       applicationName: 'RGBElement',
-                      applicationVersion: '1.0.0',
-                      applicationLegalese: 'An independent companion for LEDDMX Bluetooth lights.',
+                      applicationVersion: appVersion,
+                      applicationLegalese: 'An independent companion for Bluetooth LED controllers. Not affiliated with any controller maker.',
                     ),
                     icon: const Icon(Icons.info_outline_rounded),
                   ),
@@ -2289,10 +2481,11 @@ class _SettingsChoice extends StatelessWidget {
     leading: Icon(icon, size: 19),
     title: Text(
       title,
-      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
     ),
-    subtitle: Text(subtitle, style: const TextStyle(fontSize: 10)),
+    subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
     trailing: PopupMenuButton<String>(
+      tooltip: 'Change $title',
       initialValue: value,
       onSelected: onChanged,
       itemBuilder: (_) => options.entries
@@ -2303,82 +2496,99 @@ class _SettingsChoice extends StatelessWidget {
   );
 }
 
+/// Horizontal page gutter shared by every tab.
+const double _gutter = Space.s20;
+
+/// The one top bar every tab uses: 44dp leading tile, title, subtitle and an
+/// optional trailing action, inset by the page gutter.
 class _PageHeader extends StatelessWidget {
   const _PageHeader({
     required this.title,
     required this.subtitle,
-    required this.icon,
-    this.compact = false,
-    this.state,
+    this.icon,
+    this.leading,
+    this.trailing,
   });
   final String title, subtitle;
-  final IconData icon;
-  final bool compact;
-  final AppState? state;
+  final IconData? icon;
+  final Widget? leading;
+  final Widget? trailing;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(21, compact ? 8 : 15, 21, 13),
-    child: Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: const Color(0xffb2ed79).withValues(alpha: .15),
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Icon(icon, color: const Color(0xffb2ed79), size: 21),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 21,
-                  letterSpacing: -.6,
+  Widget build(BuildContext context) {
+    final z = context.zora;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        _gutter,
+        Space.s16,
+        _gutter - Space.s4,
+        Space.s16,
+      ),
+      child: SizedBox(
+        height: Space.s48,
+        child: Row(
+          children: [
+            leading ??
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: z.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(Radii.control),
+                  ),
+                  child: Icon(icon, color: z.text, size: 22),
                 ),
+            const SizedBox(width: Space.s12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZoraText.h3.copyWith(color: z.text, height: 1.15),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZoraText.label.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: z.textSecondary,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Theme.of(context).colorScheme.onSurface
-                      .withValues(alpha: .55),
-                ),
-              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: Space.s8),
+              trailing!,
             ],
-          ),
+          ],
         ),
-        if (state != null)
-          IconButton(
-            onPressed: state!.scan,
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 class _ConnectionPill extends StatelessWidget {
-  const _ConnectionPill({required this.state, this.compact = false});
+  const _ConnectionPill({required this.state});
   final AppState state;
-  final bool compact;
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: () => state.selectTab(3),
     borderRadius: BorderRadius.circular(30),
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.s12,
+        vertical: Space.s8,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
-        color: state.isConnected
-            ? const Color(0xffb2ed79).withValues(alpha: .14)
-            : Theme.of(context).colorScheme.surfaceContainerHigh,
+        color: context.zora.surface,
+        border: Border.all(color: context.zora.borderStrong),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2386,20 +2596,20 @@ class _ConnectionPill extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
+            // Filled dot = connected, hollow ring = not connected.
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: state.isConnected
-                  ? const Color(0xffb2ed79)
-                  : Theme.of(context).colorScheme.onSurface
-                        .withValues(alpha: .45),
+                  ? context.zora.text
+                  : Colors.transparent, // studio-allow
+              border: Border.all(color: context.zora.text, width: 1.5),
             ),
           ),
-          if (!compact) const SizedBox(width: 7),
-          if (!compact)
-            Text(
-              state.connectionLabel,
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
-            ),
+          const SizedBox(width: Space.s8),
+          Text(
+            state.connectionLabel,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     ),
@@ -2410,14 +2620,8 @@ class _SectionHeading extends StatelessWidget {
   const _SectionHeading(this.text);
   final String text;
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: const TextStyle(
-      fontSize: 15,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -.3,
-    ),
-  );
+  Widget build(BuildContext context) =>
+      Text(text, style: ZoraText.title.copyWith(color: context.zora.text));
 }
 
 class _EmptyHint extends StatelessWidget {
@@ -2427,20 +2631,19 @@ class _EmptyHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.all(17),
+    padding: const EdgeInsets.all(Space.s16),
     decoration: _panel(context),
     child: Row(
       children: [
-        Icon(icon, size: 21, color: const Color(0xffb2ed79)),
+        Icon(icon, size: 22, color: context.zora.text),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             text,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               height: 1.4,
-              color: Theme.of(context).colorScheme.onSurface
-                  .withValues(alpha: .64),
+              color: context.zora.textSecondary,
             ),
           ),
         ),
@@ -2449,39 +2652,169 @@ class _EmptyHint extends StatelessWidget {
   );
 }
 
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.message});
-  final String message;
+String _sceneEffectName(LightScene scene) {
+  if (scene.pattern == 0) return 'Solid color';
+  final family = LightFamily.byName(scene.family) ?? LightFamily.leddmx;
+  final catalog = switch (family) {
+    LightFamily.leddmx => leddmxEffects,
+    LightFamily.elk => elkEffects,
+    LightFamily.triones => trionesEffects,
+    LightFamily.sp110e => sp110eEffects,
+  };
+  return scene.pattern < catalog.length
+      ? catalog[scene.pattern].name
+      : 'Effect ${scene.pattern}';
+}
+
+/// Explains which lights the effect catalog applies to when the connected
+/// lights use different protocols.
+class _EffectScopeNote extends StatelessWidget {
+  const _EffectScopeNote({required this.state});
+  final AppState state;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: const Color(0xffff6b6b).withValues(alpha: .13),
-      borderRadius: BorderRadius.circular(15),
-    ),
-    child: Row(
-      children: [
-        const Icon(
-          Icons.info_outline_rounded,
-          color: Color(0xffff8888),
-          size: 18,
-        ),
-        const SizedBox(width: 9),
-        Expanded(
-          child: Text(
-            message,
-            style: const TextStyle(fontSize: 11, height: 1.35),
+  Widget build(BuildContext context) {
+    final family = state.activeDriver.label;
+    final total = state.targets.length;
+    final reached = state.targetsOf(state.activeFamily);
+    final text = total == 0
+        ? 'Showing $family effects. Connect a light to play them.'
+        : reached == total
+        ? '$family effects · plays on ${total == 1 ? 'your light' : 'all $total lights'}'
+        : '$family effects · plays on $reached of $total lights. Others use a different protocol.';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, Space.s12),
+      child: Row(
+        children: [
+          Icon(
+            Icons.info_outline_rounded,
+            size: 16,
+            color: context.zora.textSecondary,
           ),
-        ),
-      ],
+          const SizedBox(width: Space.s8),
+          Expanded(
+            child: Text(
+              text,
+              style: ZoraText.label.copyWith(
+                fontWeight: FontWeight.w400,
+                color: context.zora.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({required this.message, this.onDismiss});
+  final String message;
+  final VoidCallback? onDismiss;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Container(
+      padding: const EdgeInsets.all(Space.s12),
+      decoration: BoxDecoration(
+        color: context.zora.negativeSoft,
+        borderRadius: BorderRadius.circular(Radii.control),
+        border: Border.all(color: context.zora.borderStrong),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.error_outline_rounded,
+            color: context.zora.negativeText,
+            size: 20,
+            semanticLabel: 'Error',
+          ),
+          const SizedBox(width: Space.s8),
+          Expanded(
+            child: Text(
+              message,
+              style: ZoraText.secondary.copyWith(
+                color: context.zora.negativeText,
+              ),
+            ),
+          ),
+          if (onDismiss != null)
+            IconButton(
+              tooltip: 'Dismiss',
+              visualDensity: VisualDensity.compact,
+              onPressed: onDismiss,
+              icon: Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: context.zora.negativeText,
+              ),
+            ),
+        ],
+      ),
     ),
   );
 }
 
+/// App mark: three overlapping discs that add up to white, matching the
+/// launcher icon. Brand artwork, so it keeps the dark canvas in both themes.
+class _BrandMark extends StatelessWidget {
+  const _BrandMark({required this.size, required this.iconSize});
+  final double size;
+  final double iconSize;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'RGBElement',
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: StudioPalette.dark.canvas,
+        borderRadius: BorderRadius.circular(
+          size >= 64 ? Radii.sheet : Radii.control,
+        ),
+        border: Border.all(color: context.zora.borderSubtle),
+      ),
+      child: CustomPaint(painter: const _DiscMarkPainter(scale: .74)),
+    ),
+  );
+}
+
+class _DiscMarkPainter extends CustomPainter {
+  const _DiscMarkPainter({required this.scale});
+  final double scale;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final radius = size.width * scale * .30;
+    final offset = radius * .62;
+    // Each disc adds a third of white; plus-blending sums them to pure white
+    // where all three overlap.
+    final paint = Paint()
+      ..color =
+          const Color(0xFF555555) // studio-allow: brand artwork
+      ..blendMode = BlendMode.plus;
+    canvas.saveLayer(Offset.zero & size, Paint());
+    for (final deg in const [-90.0, 30.0, 150.0]) {
+      final a = deg * math.pi / 180;
+      canvas.drawCircle(
+        c + Offset(math.cos(a), math.sin(a)) * offset,
+        radius,
+        paint,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _DiscMarkPainter old) => old.scale != scale;
+}
+
+String _hex(Color c) =>
+    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
 BoxDecoration _panel(BuildContext context) => BoxDecoration(
-  color: Theme.of(context).colorScheme.surfaceContainerLow,
-  borderRadius: BorderRadius.circular(18),
-  border: Border.all(
-    color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .22),
-  ),
+  color: context.zora.surface,
+  borderRadius: BorderRadius.circular(Radii.card),
+  border: Border.all(color: context.zora.borderSubtle),
 );
