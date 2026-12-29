@@ -1,3 +1,5 @@
+import '../protocol/light_drivers.dart';
+
 // Pattern labels adapted from user154lt/LEDDMX-00's PatternList.kt.
 const patternNames = <String>[
   'Off',
@@ -211,4 +213,89 @@ const patternNames = <String>[
   'Close Curtain Swab R G B',
   'Open Curtain Swab Y C P',
   'Close Curtain Swab Y C P',
+];
+
+// ---------------------------------------------------------------------------
+// Per-family effect catalogs. Index 0 is always "Solid color".
+// ---------------------------------------------------------------------------
+
+EffectCategory _leddmxCategory(int i) => i <= 40
+    ? EffectCategory.flow
+    : i <= 120
+    ? EffectCategory.pulse
+    : EffectCategory.ambient;
+
+/// LEDDMX: firmware pattern index 0–210 (0 = off, shows the static color).
+final leddmxEffects = <EffectEntry>[
+  const EffectEntry('Solid color', 0, category: EffectCategory.ambient),
+  for (var i = 1; i < patternNames.length; i++)
+    EffectEntry(patternNames[i], i, category: _leddmxCategory(i)),
+];
+
+/// ELK-BLEDOM family. Codes 135–156 from dave-code-ruiz/elkbledom.
+const elkEffects = <EffectEntry>[
+  EffectEntry('Solid color', null, category: EffectCategory.ambient),
+  EffectEntry('Jump · red, green, blue', 135),
+  EffectEntry('Jump · seven colors', 136),
+  EffectEntry(
+    'Crossfade · red, green, blue',
+    137,
+    category: EffectCategory.ambient,
+  ),
+  EffectEntry(
+    'Crossfade · seven colors',
+    138,
+    category: EffectCategory.ambient,
+  ),
+  EffectEntry('Crossfade · red', 139, category: EffectCategory.ambient),
+  EffectEntry('Crossfade · green', 140, category: EffectCategory.ambient),
+  EffectEntry('Crossfade · blue', 141, category: EffectCategory.ambient),
+  EffectEntry('Crossfade · yellow', 142, category: EffectCategory.ambient),
+  EffectEntry('Crossfade · cyan', 143, category: EffectCategory.ambient),
+  EffectEntry('Crossfade · magenta', 144, category: EffectCategory.ambient),
+  EffectEntry('Crossfade · white', 145, category: EffectCategory.ambient),
+  EffectEntry('Crossfade · red, green', 146, category: EffectCategory.ambient),
+  EffectEntry('Crossfade · red, blue', 147, category: EffectCategory.ambient),
+  EffectEntry('Crossfade · green, blue', 148, category: EffectCategory.ambient),
+  EffectEntry('Blink · seven colors', 149, category: EffectCategory.pulse),
+  EffectEntry('Blink · red', 150, category: EffectCategory.pulse),
+  EffectEntry('Blink · green', 151, category: EffectCategory.pulse),
+  EffectEntry('Blink · blue', 152, category: EffectCategory.pulse),
+  EffectEntry('Blink · yellow', 153, category: EffectCategory.pulse),
+  EffectEntry('Blink · cyan', 154, category: EffectCategory.pulse),
+  EffectEntry('Blink · magenta', 155, category: EffectCategory.pulse),
+  EffectEntry('Blink · white', 156, category: EffectCategory.pulse),
+];
+
+/// Triones / HappyLighting built-in modes 0x25–0x38 (madhead/saberlight).
+const trionesEffects = <EffectEntry>[
+  EffectEntry('Solid color', null, category: EffectCategory.ambient),
+  EffectEntry('Seven color cross fade', 0x25, category: EffectCategory.ambient),
+  EffectEntry('Red gradual change', 0x26, category: EffectCategory.ambient),
+  EffectEntry('Green gradual change', 0x27, category: EffectCategory.ambient),
+  EffectEntry('Blue gradual change', 0x28, category: EffectCategory.ambient),
+  EffectEntry('Yellow gradual change', 0x29, category: EffectCategory.ambient),
+  EffectEntry('Cyan gradual change', 0x2a, category: EffectCategory.ambient),
+  EffectEntry('Purple gradual change', 0x2b, category: EffectCategory.ambient),
+  EffectEntry('White gradual change', 0x2c, category: EffectCategory.ambient),
+  EffectEntry('Red, green cross fade', 0x2d, category: EffectCategory.ambient),
+  EffectEntry('Red, blue cross fade', 0x2e, category: EffectCategory.ambient),
+  EffectEntry('Green, blue cross fade', 0x2f, category: EffectCategory.ambient),
+  EffectEntry('Seven color strobe', 0x30, category: EffectCategory.pulse),
+  EffectEntry('Red strobe', 0x31, category: EffectCategory.pulse),
+  EffectEntry('Green strobe', 0x32, category: EffectCategory.pulse),
+  EffectEntry('Blue strobe', 0x33, category: EffectCategory.pulse),
+  EffectEntry('Yellow strobe', 0x34, category: EffectCategory.pulse),
+  EffectEntry('Cyan strobe', 0x35, category: EffectCategory.pulse),
+  EffectEntry('Purple strobe', 0x36, category: EffectCategory.pulse),
+  EffectEntry('White strobe', 0x37, category: EffectCategory.pulse),
+  EffectEntry('Seven color jumping', 0x38),
+];
+
+/// SP110E: modes 1–121 (roslovets/SP110E). Names are not published by the
+/// firmware, so modes are numbered.
+final sp110eEffects = <EffectEntry>[
+  const EffectEntry('Solid color', null, category: EffectCategory.ambient),
+  for (var m = 1; m <= 121; m++)
+    EffectEntry('Mode ${m.toString().padLeft(3, '0')}', m),
 ];

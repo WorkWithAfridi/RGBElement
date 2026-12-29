@@ -9,6 +9,7 @@ class LightScene {
     required this.speed,
     required this.pattern,
     required this.temperature,
+    this.family = 'leddmx',
   });
 
   final String id;
@@ -19,6 +20,9 @@ class LightScene {
   final int pattern;
   final int temperature;
 
+  /// Light family whose effect catalog [pattern] indexes into.
+  final String family;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
@@ -27,6 +31,7 @@ class LightScene {
     'speed': speed,
     'pattern': pattern,
     'temperature': temperature,
+    'family': family,
   };
 
   factory LightScene.fromJson(Map<String, Object?> json) => LightScene(
@@ -37,6 +42,7 @@ class LightScene {
     speed: json['speed']! as int,
     pattern: json['pattern']! as int,
     temperature: json['temperature']! as int,
+    family: (json['family'] as String?) ?? 'leddmx',
   );
 
   static String encodeAll(List<LightScene> scenes) =>
