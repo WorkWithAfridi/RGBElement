@@ -1,4 +1,4 @@
-"""Generate RGBElement launcher, Play Store, and splash artwork.
+"""Generate RGB Element launcher, Play Store, and splash artwork.
 
 ZORA mark: three overlapping discs on the dark canvas, in grayscale only.
 Each disc adds a third of white light, so one disc reads dark gray, two
@@ -101,7 +101,7 @@ def wordmark(width: int, height: int) -> Image.Image:
     bold = ImageFont.truetype(str(font_dir / "Manrope-800.ttf"), int(height * 0.34))
     light = ImageFont.truetype(str(font_dir / "Manrope-500.ttf"), int(height * 0.34))
     d = ImageDraw.Draw(img)
-    w1 = d.textlength("RGB", font=bold)
+    w1 = d.textlength("RGB ", font=bold)  # name is "RGB Element"
     w2 = d.textlength("ELEMENT", font=light)
     x = (width - (w1 + w2)) / 2
     y = height * 0.30

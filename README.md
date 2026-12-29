@@ -1,10 +1,10 @@
-# RGBElement
+# RGB Element
 
-RGBElement is a Flutter companion for budget Bluetooth LED strips and bulbs. It started with the LEDDMX controller protocol and now also speaks the ELK-BLEDOM/MELK, Triones/LEDBLE, and SP110E families. It turns the findings from a reverse-engineering project into a friendlier mobile controller, with explicit color controls, one-time device setup, and a place to save reusable lighting looks.
+RGB Element is a Flutter companion for budget Bluetooth LED strips and bulbs. It started with the LEDDMX controller protocol and now also speaks the ELK-BLEDOM/MELK, Triones/LEDBLE, and SP110E families. It turns the findings from a reverse-engineering project into a friendlier mobile controller, with explicit color controls, one-time device setup, and a place to save reusable lighting looks.
 
 The app is under active development. It is configured for Android and iOS; Bluetooth behavior can vary between controller firmware revisions and should be checked with the target hardware.
 
-![RGBElement cover: Effects, Control and Lights screens beside the RGBElement mark](assets/cover.png)
+![RGB Element cover: Effects, Control and Lights screens beside the RGB Element mark](assets/cover.png)
 
 ## Screenshots
 
@@ -93,7 +93,7 @@ BLE discovery and control require a physical device. A simulator cannot stand in
 | [`lib/models/light_scene.dart`](lib/models/light_scene.dart) | Saved-look model and serialization |
 | [`flutter_native_splash.yaml`](flutter_native_splash.yaml) | Native splash-screen generation settings |
 
-## R&D case study: from LED LAMP to RGBElement
+## R&D case study: from LED LAMP to RGB Element
 
 The project began with a low-cost strip controlled by the Android app **LED LAMP** (`com.ledlamp`). The original investigation combined BLE advertisements, GATT inspection, command experiments, public protocol references, and a comparison with the vendor app. The result was a protocol model that could be implemented in a mobile app without relying on the vendor UI.
 
@@ -103,10 +103,10 @@ The project began with a low-cost strip controlled by the Android app **LED LAMP
 2. **Found the device without pairing.** An active scan saw `LEDDMX-03-CDA0` (advertised manufacturer ID `0x0642`). The device did not need—and did not support—Bluetooth bonding. Its advertisement did not include service UUIDs.
 3. **Mapped the GATT control channel.** The tested family uses service `FFE0` and writable characteristic `FFE1`. Writes are sent without a response.
 4. **Decoded the command framing.** Control messages are fixed nine-byte frames starting with `0x7B` and ending with `0xBF`; using the more familiar `0x7E`/`0xEF` framing silently fails.
-5. **Cross-checked firmware differences.** Public LEDDMX references, the vendor app, and tests on the LEDDMX-03 family reveal variation in frame padding, power bytes, and the fourth color data byte. RGBElement exposes the known variants in Settings instead of assuming every controller is identical.
+5. **Cross-checked firmware differences.** Public LEDDMX references, the vendor app, and tests on the LEDDMX-03 family reveal variation in frame padding, power bytes, and the fourth color data byte. RGB Element exposes the known variants in Settings instead of assuming every controller is identical.
 6. **Identified platform limits.** On the original Windows host, BLE connection and service discovery could succeed while characteristic enumeration failed for this controller. Other BLE devices worked on that host. This isolated a controller/Windows-stack compatibility issue; the mobile app uses the phone's BLE stack instead.
 
-The vendor LED LAMP 4.3.7 APK was also inspected with JADX. Its BLE code connects without bonding and starts service discovery after the GATT connection. Different code paths emit both `7B FF` and `7B 04` frames; the LEDDMX-03 RGB paths also use both `00` and `FF` for the fourth color data byte. That evidence explains why RGBElement keeps frame style and color-byte choices configurable rather than baking in a single combination.
+The vendor LED LAMP 4.3.7 APK was also inspected with JADX. Its BLE code connects without bonding and starts service discovery after the GATT connection. Different code paths emit both `7B FF` and `7B 04` frames; the LEDDMX-03 RGB paths also use both `00` and `FF` for the fourth color data byte. That evidence explains why RGB Element keeps frame style and color-byte choices configurable rather than baking in a single combination.
 
 The R&D notes describe one investigated controller and firmware family. They should not be read as a guarantee that every product sold under an LEDDMX name has identical behavior.
 
@@ -118,7 +118,7 @@ The standard frame is:
 7B FF <command> <data 1> <data 2> <data 3> <data 4> <data 5> BF
 ```
 
-Unused data bytes are padded with `FF`. RGBElement also supports `04` in place of the standard `FF` frame byte for controllers that expect the alternate form.
+Unused data bytes are padded with `FF`. RGB Element also supports `04` in place of the standard `FF` frame byte for controllers that expect the alternate form.
 
 | Function | Command | Data / notes |
 |---|---:|---|
@@ -134,7 +134,7 @@ Brightness is internally quantized to roughly 32 levels on the investigated cont
 
 ## Connection and troubleshooting
 
-- Keep only one controller app connected to the strip at a time; disconnect LED LAMP or another BLE client before using RGBElement.
+- Keep only one controller app connected to the strip at a time; disconnect LED LAMP or another BLE client before using RGB Element.
 - If the light does not appear, make sure it is powered, nearby, and advertising. Some controllers stop advertising after repeated failed connections; unplugging USB power for about 10 seconds can reset them.
 - If a connection succeeds but commands have no effect, try the **Frame style**, **Power command**, and **Color byte 7** options in Settings. Change one option at a time.
 - A saved device is remembered by its Bluetooth identifier. Operating-system Bluetooth permission, force-stop behavior, or radio-state changes can prevent automatic reconnect; use **Reconnect** on the Lights screen when needed.

@@ -1,21 +1,21 @@
 # Google Play listing draft
 
-**App name (30):** RGBElement: LED Strip Control
+**App name (30):** RGB Element: LED Strip Control
 
 **Short description (80):** Control Bluetooth LED strips. Colors, effects and many lights at once.
 
 **Full description:**
 
-RGBElement is a clean, ad-free controller for budget Bluetooth LED strips and bulbs.
+RGB Element is a clean, ad-free controller for budget Bluetooth LED strips and bulbs.
 
-• Works with common controllers: LEDDMX (LED LAMP), ELK-BLEDOM and MELK (duoCo Strip, Lotus Lantern), Triones and LEDBLE (HappyLighting), and SP110E pixel controllers. RGBElement detects the protocol automatically, and you can pick one manually if a light needs it.
+• Works with common controllers: LEDDMX (LED LAMP), ELK-BLEDOM and MELK (duoCo Strip, Lotus Lantern), Triones and LEDBLE (HappyLighting), and SP110E pixel controllers. RGB Element detects the protocol automatically, and you can pick one manually if a light needs it.
 • Connect several lights at once and control them together, or leave a light out of controls.
 • Color wheel, color richness, brightness, white warmth, built-in effects and effect speed.
 • Save looks that bring back color, brightness and effect in one tap.
 • Sleep timer, favorite colors, blink-to-identify, and automatic reconnect.
 • Light and dark themes. No account, no ads, no tracking.
 
-Features depend on your controller's firmware. Effect names are hints and can differ between models. RGBElement is an independent app and is not affiliated with any controller maker.
+Features depend on your controller's firmware. Effect names are hints and can differ between models. RGB Element is an independent app and is not affiliated with any controller maker.
 
 **Category:** Tools (or House & Home) · **Contains ads:** No · **In-app purchases:** No
 

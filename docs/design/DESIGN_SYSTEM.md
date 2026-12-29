@@ -4,7 +4,7 @@ Baseline: ZORA Design Skill 2.1.0. If installed locally, read `.agents/skills/zo
 
 ## Product identity and theme
 
-RGBElement is a Flutter companion for LEDDMX Bluetooth LED strips (Android and iOS). Core workflows: first-run pairing, color/brightness control, effects, saved looks, and device reconnection. Supported themes: light and dark (in-app toggle on Settings).
+RGB Element is a Flutter companion for LEDDMX Bluetooth LED strips (Android and iOS). Core workflows: first-run pairing, color/brightness control, effects, saved looks, and device reconnection. Supported themes: light and dark (in-app toggle on Settings).
 
 - Token source: `docs/design/tokens.json` (ZORA 2.1.0 baseline, unmodified).
 - Generated tokens: `lib/theme/studio_tokens.dart` (regenerate with `python .agents/skills/zora-studio/scripts/studio.py tokens --tokens docs/design/tokens.json --out lib/theme --format dart`; do not edit).

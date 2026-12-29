@@ -1,12 +1,12 @@
-# RGBElement privacy policy
+# RGB Element privacy policy
 
 _Last updated: 29 December 2026_
 
-RGBElement is a Bluetooth controller for LED light strips. It is built to work entirely on your phone.
+RGB Element is a Bluetooth controller for LED light strips. It is built to work entirely on your phone.
 
 ## What the app collects
 
-RGBElement does not collect, sell, or share any personal data. It has no accounts, analytics, advertising, or crash-reporting services, and it does not send data to any server.
+RGB Element does not collect, sell, or share any personal data. It has no accounts, analytics, advertising, or crash-reporting services, and it does not send data to any server.
 
 ## What stays on your device
 
@@ -21,11 +21,11 @@ They are removed when you uninstall the app or clear its storage.
 ## Permissions
 
 - **Nearby devices (Bluetooth scan and connect):** to find and control your lights. Scanning is declared as not used for location.
-- **Location (Android 11 and earlier only):** Android requires it for Bluetooth scanning on those versions. RGBElement does not read or store your location.
+- **Location (Android 11 and earlier only):** Android requires it for Bluetooth scanning on those versions. RGB Element does not read or store your location.
 
 ## Children
 
-RGBElement is not directed at children and collects no data from anyone.
+RGB Element is not directed at children and collects no data from anyone.
 
 ## Contact
 

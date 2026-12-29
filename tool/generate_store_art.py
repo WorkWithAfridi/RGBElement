@@ -1,4 +1,4 @@
-"""Compose RGBElement Play Store screenshots, feature graphic and README cover.
+"""Compose RGB Element Play Store screenshots, feature graphic and README cover.
 
 Inputs are raw device captures in assets/screenshots/ (1080 px wide, taken on
 a phone with the release build). Output follows ZORA: grayscale canvas,
@@ -97,7 +97,7 @@ def slide(capture: Image.Image, headline: str, line: str, theme: dict) -> Image.
 def wordmark(d: ImageDraw.ImageDraw, xy: tuple[int, int], size: int, theme: dict) -> int:
     bold, light = font("Manrope-800", size), font("Manrope-500", size)
     d.text(xy, "RGB", font=bold, fill=theme["fg"])
-    w1 = d.textlength("RGB", font=bold)
+    w1 = d.textlength("RGB ", font=bold)  # name is "RGB Element"
     d.text((xy[0] + w1, xy[1]), "ELEMENT", font=light, fill=theme["muted"])
     return int(w1 + d.textlength("ELEMENT", font=light))
 

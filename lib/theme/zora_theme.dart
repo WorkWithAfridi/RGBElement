@@ -1,4 +1,4 @@
-// ZORA theme adapter for RGBElement.
+// ZORA theme adapter for RGB Element.
 //
 // Maps the generated tokens in studio_tokens.dart onto Material 3 so feature
 // code consumes semantic roles (`context.zora`, `Theme.of(context)`) instead of

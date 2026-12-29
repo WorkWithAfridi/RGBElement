@@ -1,12 +1,12 @@
 // Protocol drivers for the budget Bluetooth LED controller families that
-// RGBElement can talk to. Every byte layout here comes from the references
+// RGB Element can talk to. Every byte layout here comes from the references
 // listed in README.md#research-references; values that differ between
 // firmware revisions are noted next to the code that sends them.
 
 import '../data/pattern_catalog.dart';
 import 'leddmx_protocol.dart';
 
-/// Controller families RGBElement understands.
+/// Controller families RGB Element understands.
 enum LightFamily {
   leddmx('LEDDMX', 'LED LAMP app · 7B … BF frames'),
   elk('ELK-BLEDOM', 'duoCo Strip / Lotus Lantern · 7E … EF frames'),
@@ -363,7 +363,7 @@ class TrionesDriver extends LightDriver {
       color(rgb, brightness: percent);
 
   /// Speed byte: 0x01 is fastest. The reference's examples stop at 0x1F, so
-  /// RGBElement maps 0–100 onto 0x1F (slow) … 0x01 (fast).
+  /// RGB Element maps 0–100 onto 0x1F (slow) … 0x01 (fast).
   static int speedByte(int speed) => 0x1f - (_pct(speed) * 0x1e ~/ 100);
 
   @override

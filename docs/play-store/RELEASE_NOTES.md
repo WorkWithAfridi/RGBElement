@@ -6,7 +6,7 @@
 
 ```text
 <en-US>
-Welcome to RGBElement, a calm controller for Bluetooth LED strips and bulbs.
+Welcome to RGB Element, a calm controller for Bluetooth LED strips and bulbs.
 • Control several lights at once, each with its own power, name and blink-to-identify
 • Works with LEDDMX, ELK-BLEDOM, MELK, Triones, LEDBLE and SP110E controllers
 • Color ring, brightness, effects with speed, and one-tap saved looks

@@ -7,9 +7,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>RGBElement</string>
+	<string>RGB Element</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>RGBElement uses Bluetooth to find and control your LED lights.</string>
+	<string>RGB Element uses Bluetooth to find and control your LED lights.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

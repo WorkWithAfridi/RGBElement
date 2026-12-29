@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import '../protocol/light_drivers.dart';
 
-/// A light the user has paired with RGBElement.
+/// A light the user has paired with RGB Element.
 class SavedLight {
   SavedLight({
     required this.id,
