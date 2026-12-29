@@ -1,34 +1,47 @@
 # RGBElement
 
-RGBElement is a Flutter companion for Bluetooth LED strips that use the LEDDMX controller protocol. It turns the findings from a reverse-engineering project into a friendlier mobile controller, with explicit color controls, one-time device setup, and a place to save reusable lighting looks.
+RGBElement is a Flutter companion for budget Bluetooth LED strips and bulbs. It started with the LEDDMX controller protocol and now also speaks the ELK-BLEDOM/MELK, Triones/LEDBLE, and SP110E families. It turns the findings from a reverse-engineering project into a friendlier mobile controller, with explicit color controls, one-time device setup, and a place to save reusable lighting looks.
 
 The app is under active development. It is configured for Android and iOS; Bluetooth behavior can vary between controller firmware revisions and should be checked with the target hardware.
 
-![RGBElement cover: color controls and saved looks](assets/cover.png)
+![RGBElement cover: Effects, Control and Lights screens beside the RGBElement mark](assets/cover.png)
 
 ## Screenshots
 
-Captured from the Android app running in a Pixel 10 Pro emulator. The Control screen is shown without a connected light; the Studio screen includes a sample saved look.
+Captured on an Android phone running the 1.1.0 release build, connected to an LEDDMX-03 strip.
 
-| First-run device setup | Color controls |
-|---|---|
-| <img src="assets/screenshots/onboarding.png" alt="RGBElement device onboarding" width="260" /> | <img src="assets/screenshots/control.png" alt="RGBElement color wheel and brightness controls" width="260" /> |
+| Control | Effects | Lights |
+|---|---|---|
+| <img src="assets/screenshots/control.png" alt="Control screen with the color ring, light status and power button" width="240" /> | <img src="assets/screenshots/effects.png" alt="Effects screen with search, category filters, speed and the effect grid" width="240" /> | <img src="assets/screenshots/lights.png" alt="Lights screen with a connected light card and nearby scan" width="240" /> |
 
-| Built-in effects | Saved looks in Studio |
-|---|---|
-| <img src="assets/screenshots/effects.png" alt="RGBElement searchable effects catalog" width="260" /> | <img src="assets/screenshots/studio.png" alt="RGBElement Studio with a saved look" width="260" /> |
+| Studio | Settings | Light appearance |
+|---|---|---|
+| <img src="assets/screenshots/studio.png" alt="Studio screen with four saved looks" width="240" /> | <img src="assets/screenshots/settings.png" alt="Settings with appearance, supported controllers and LEDDMX firmware options" width="240" /> | <img src="assets/screenshots/control-light.png" alt="Control screen in the light appearance" width="240" /> |
+
+Play Store artwork (phone screenshots and the 1024×500 feature graphic) lives in [`assets/store/`](assets/store) and is generated from these captures by [`tool/generate_store_art.py`](tool/generate_store_art.py).
 
 ## What it does
 
 - Guides first-time users through Bluetooth permission, device discovery, and connection.
-- Remembers the last connected light and attempts to reconnect on app launch or resume. The light remains visible in **Lights** if reconnection needs a manual retry.
+- Connects up to six lights at once. Controls reach every connected light with **Use in Control and Effects** switched on; each light also has its own power button, rename, blink-to-identify, protocol choice, and forget.
+- Detects the controller protocol from the advertised name and GATT services, with a per-light manual override.
+- Remembers every saved light and reconnects on launch, on resume, and (twice, with back-off) after an unexpected drop.
 - Provides power, hue, color intensity, brightness, white temperature, effect, effect speed, and sound-reactive controls.
 - Includes a searchable catalog of 211 built-in effect labels. Names are firmware-dependent hints, not guaranteed descriptions for every strip.
 - Saves favorite colors and named looks containing color, brightness, speed, effect, and temperature.
 - Includes a color-tour demo, recent activity, dark/light appearance, sleep timer, and firmware compatibility options.
-- Uses a native branded launch screen and Material 3 interface.
+- Uses the ZORA black-and-white design system (Manrope and Inter, light and dark themes), so the only color on screen is the color of your lights.
 
-RGBElement currently controls one active BLE connection at a time. The controller family does not provide dependable state readback, so the app reflects the commands it sends rather than continuously querying the strip.
+## Supported controllers
+
+| Family | Typical names / vendor apps | GATT write | Notes |
+|---|---|---|---|
+| LEDDMX | `LEDDMX-…` · LED LAMP | `FFE1` | 211 effects, warmth, mic mode; firmware byte options in Settings |
+| ELK-BLEDOM | `ELK-BLEDOM`, `ELK-BLEDDM`, `ELK-BULB`, `MELK-…`, `XSL-`, `LEDBLE-02` · duoCo Strip, Lotus Lantern | `FFF3` (`FFE1` for LEDBLE-branded) | Per-variant power/brightness/effect bytes, MELK handshake, effects 135–156 |
+| Triones | `Triones-…`, `LEDBLE-…` on `FFE9` · HappyLighting | `FFD9` / `FFE9` | No native dimming (color is scaled); status readback of power and color |
+| SP110E | `SP110E`, `SP105E` | `FFE1` | Modes 1–121 |
+
+Except for Triones, these controllers do not provide dependable state readback, so the app reflects the commands it sends. Effect names are firmware-dependent hints.
 
 ## Get started
 
@@ -36,7 +49,7 @@ RGBElement currently controls one active BLE connection at a time. The controlle
 
 - Flutter and Dart versions compatible with the constraints in [`pubspec.yaml`](pubspec.yaml).
 - Android Studio or Xcode for the corresponding platform build.
-- A Bluetooth-capable phone and a powered LEDDMX-compatible controller.
+- A Bluetooth-capable phone and a powered controller from one of the supported families.
 
 ### Run on a device
 
@@ -45,13 +58,21 @@ flutter pub get
 flutter run
 ```
 
-On first launch, choose **Find my light**, select the nearby LEDDMX device, and wait for the connection confirmation. Keep the controller powered and nearby. Close the vendor LED app before connecting because these controllers generally allow only one Bluetooth central at a time. Bluetooth permissions are requested when discovery starts.
+On first launch, choose **Find my light**, select your controller from the nearby list, and wait for the connection confirmation. Add more lights later from the **Lights** tab. Keep the controller powered and nearby. Close the vendor LED app before connecting because these controllers generally allow only one Bluetooth central at a time. Bluetooth permissions are requested when discovery starts.
 
 To build a local Android debug APK:
 
 ```sh
 flutter build apk --debug
 ```
+
+To build a signed release bundle for Google Play:
+
+```sh
+flutter build appbundle --release
+```
+
+Release signing reads `key.properties` from `RGBELEMENT_KEY_PROPERTIES`, `android/key.properties`, or a `signing-keys-backup/rgbelement-signing/` folder next to the repository's parent directory. Without one, the release build falls back to debug signing. Keystores and `key.properties` are git-ignored.
 
 BLE discovery and control require a physical device. A simulator cannot stand in for the strip's Bluetooth connection.
 
@@ -62,6 +83,12 @@ BLE discovery and control require a physical device. A simulator cannot stand in
 | [`lib/main.dart`](lib/main.dart) | Onboarding, app shell, control screens, effects, studio, and settings UI |
 | [`lib/state/app_state.dart`](lib/state/app_state.dart) | BLE scan/connect lifecycle, reconnect behavior, commands, and preferences |
 | [`lib/protocol/leddmx_protocol.dart`](lib/protocol/leddmx_protocol.dart) | LEDDMX frame and command builders |
+| [`lib/protocol/light_drivers.dart`](lib/protocol/light_drivers.dart) | Per-family drivers, effect codes, and protocol detection |
+| [`lib/models/saved_light.dart`](lib/models/saved_light.dart) | Saved lights (name, protocol override, inclusion) |
+| [`lib/theme/`](lib/theme) | ZORA tokens and Material theme adapter |
+| [`tool/generate_branding.py`](tool/generate_branding.py) | Regenerates launcher, splash, and Play icon artwork |
+| [`tool/generate_store_art.py`](tool/generate_store_art.py) | Composes Play screenshots, feature graphic, and the README cover |
+| [`docs/play-store/`](docs/play-store) | Privacy policy, listing copy, release checklist, release notes |
 | [`lib/data/pattern_catalog.dart`](lib/data/pattern_catalog.dart) | Built-in effect labels |
 | [`lib/models/light_scene.dart`](lib/models/light_scene.dart) | Saved-look model and serialization |
 | [`flutter_native_splash.yaml`](flutter_native_splash.yaml) | Native splash-screen generation settings |
@@ -111,11 +138,11 @@ Brightness is internally quantized to roughly 32 levels on the investigated cont
 - If the light does not appear, make sure it is powered, nearby, and advertising. Some controllers stop advertising after repeated failed connections; unplugging USB power for about 10 seconds can reset them.
 - If a connection succeeds but commands have no effect, try the **Frame style**, **Power command**, and **Color byte 7** options in Settings. Change one option at a time.
 - A saved device is remembered by its Bluetooth identifier. Operating-system Bluetooth permission, force-stop behavior, or radio-state changes can prevent automatic reconnect; use **Reconnect** on the Lights screen when needed.
-- The app cannot confirm the strip's actual power, color, or effect state because the investigated protocol has no reliable state readback.
+- Except on Triones controllers, the app cannot confirm the strip's actual power, color, or effect state because those protocols have no reliable state readback.
 
 ## Licensing note
 
-The app currently uses [`flutter_blue_plus`](https://pub.dev/packages/flutter_blue_plus) with `License.nonprofit`. This supports the package's non-commercial use terms. Before commercial distribution, review the package's current license and obtain the appropriate license or replace the BLE dependency.
+The app uses [`flutter_blue_plus`](https://pub.dev/packages/flutter_blue_plus) 2.3.15 with `License.nonprofit`. Its bundled license (v1.6) is free for personal use, registered nonprofits, and accredited education, and requires a paid commercial license for any for-profit use, including by individuals. A free, ad-free app published by an individual fits personal use; adding ads, paid features, or publishing through a company does not. The package also sends a small build-time license ping (package name, app name and version; no user data).
 
 ## Research references
 
@@ -123,3 +150,6 @@ The app currently uses [`flutter_blue_plus`](https://pub.dev/packages/flutter_bl
 - [LED Control for Mac protocol notes](https://github.com/Pbharathwajan/led-control-mac/blob/main/docs/PROTOCOL.md)
 - [LEDDMX BLE Home Assistant integration](https://github.com/PUMPKIN97-svg/leddmx-ble-homeassistant)
 - [LED LAMP on Google Play](https://play.google.com/store/apps/details?id=com.ledlamp)
+- [ELK-BLEDOM / MELK models and command bytes (dave-code-ruiz/elkbledom)](https://github.com/dave-code-ruiz/elkbledom)
+- [Triones protocol (madhead/saberlight)](https://github.com/madhead/saberlight/blob/master/protocols/Triones/protocol.md) and [ha-triones](https://github.com/sysofwan/ha-triones)
+- [SP110E driver (roslovets/SP110E)](https://github.com/roslovets/SP110E)
